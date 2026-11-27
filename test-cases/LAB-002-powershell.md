@@ -67,7 +67,7 @@ On **2026-11-27**, the lab generated an alert with:
 | Rule ID | `100121` |
 | Rule level | `7` |
 | Description | `LAB-002 - PowerShell ejecutado con EncodedCommand` |
-| Process image | `C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe` |
+| Process image | `C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe` |
 | Process parent | `powershell_ise.exe` |
 | Process ID / Parent PID | `4348` / `6480` |
 | Integrity level | `High` |
