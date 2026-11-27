@@ -46,6 +46,18 @@ Rule source: [`detections/LAB-001-whoami.xml`](../detections/LAB-001-whoami.xml)
    ```
    Select a time range that includes the test and refresh the results.
 
+## Visual evidence
+
+The following images are derived from the reviewed Wazuh Dashboard screenshots, with unnecessary rows removed and visual optimization for repository display. The source PDF is retained outside GitHub.
+
+**Sysmon process details**
+
+![Sysmon process creation evidence](../evidence/LAB-001-sysmon-captura-original-depurada.png)
+
+**Wazuh detection alert**
+
+![Wazuh custom detection LAB-001](../evidence/LAB-001-wazuh-alert-captura-original.png)
+
 ## Observed results
 On **2026-11-27**, Wazuh Threat Hunting displayed:
 - **Agent:** `Win11-SOC-LAB`
