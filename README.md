@@ -30,7 +30,8 @@ The lab runs on **Oracle VirtualBox**, with the Windows endpoint and Ubuntu serv
 - [x] Wazuh Threat Hunting displays alerts from the Windows agent and the Sysmon channel.
 - [x] Local `whoami.exe` process creation confirmed in Sysmon.
 - [x] Custom `whoami.exe` detection tested end-to-end (LAB-001, rule `100120`, level 5).
-- [ ] Additional process, PowerShell, and persistence detection use cases.
+- [x] LAB-002: PowerShell `-EncodedCommand` detection validated (rule `100121`, level 7, MITRE T1059.001).
+- [ ] Additional process and persistence detection use cases.
 - [ ] Investigation write-ups, screenshots, and detection tuning.
 
 ## Initial telemetry validation
@@ -74,7 +75,9 @@ This is a **defensive, isolated lab**. Do not commit credentials, private keys, 
 
 **LAB-001 — whoami.exe process creation:** [Detection rule](detections/LAB-001-whoami.xml) · [Test case and investigation notes](test-cases/LAB-001-whoami.md). Validated end-to-end on 2026-11-27 (rule `100120`, alert level 5).
 
-**Next milestone:** expand process-creation investigations, review false positives, and add sanitized screenshots and evidence.
+**LAB-002 — PowerShell EncodedCommand:** [Detection rule](detections/LAB-002-powershell.xml) · [Test case and investigation notes](test-cases/LAB-002-powershell.md). Validated end-to-end on 2026-11-27 (rule `100121`, alert level 7, MITRE ATT&CK `T1059.001`).
+
+**Next milestone:** sanitize LAB-002 evidence screenshots, tune detection coverage, and build additional test cases.
 
 ---
 *Work in progress — portfolio project focused on SOC analysis, threat hunting, and detection engineering.*
