@@ -32,7 +32,8 @@ The lab runs on **Oracle VirtualBox**, with the Windows endpoint and Ubuntu serv
 - [x] Custom `whoami.exe` detection tested end-to-end (LAB-001, rule `100120`, level 5).
 - [x] LAB-002: PowerShell `-EncodedCommand` detection validated (rule `100121`, level 7, MITRE T1059.001).
 - [ ] Additional process and persistence detection use cases.
-- [ ] Investigation write-ups, screenshots, and detection tuning.
+- [x] Investigation write-ups and screenshot evidence for LAB-001 and LAB-002.
+- [ ] Detection tuning and broader coverage.
 
 ## Initial telemetry validation
 
@@ -44,19 +45,17 @@ The lab runs on **Oracle VirtualBox**, with the Windows endpoint and Ubuntu serv
 
 Wazuh also shows alerts originating from the Windows agent and Sysmon channel. **A local Sysmon event does not automatically imply a Wazuh alert:** a matching detection rule and the alerting threshold are required.
 
-## Planned repository structure
+## Repository structure
 
 ```text
 wazuh-blue-team-lab/
 ├── README.md
-├── architecture/    # Lab network and data-flow diagrams
-├── docs/            # Deployment notes and configuration
-├── detections/      # Custom rules and validation notes
-├── test-cases/      # Reproducible defensive test procedures
-└── evidence/        # Sanitized screenshots and event samples
+├── detections/      # XML detection rules (LAB-001 and LAB-002)
+├── test-cases/      # Reproducible procedures and investigation notes
+└── evidence/        # Sanitized screenshots and event details
 ```
 
-Folders will be added as their first reviewed artifacts become available.
+Architecture diagrams and deployment notes can be added as separate folders as the project develops.
 
 ## Detection engineering workflow
 
@@ -71,13 +70,13 @@ Folders will be added as their first reviewed artifacts become available.
 
 This is a **defensive, isolated lab**. Do not commit credentials, private keys, `client.keys`, raw configuration archives, authentication tokens, or unredacted infrastructure details. All test activity should remain within authorized lab systems.
 
-## First validated detection
+## Validated detections
 
 **LAB-001 — whoami.exe process creation:** [Detection rule](detections/LAB-001-whoami.xml) · [Test case and investigation notes](test-cases/LAB-001-whoami.md). Validated end-to-end on 2026-11-27 (rule `100120`, alert level 5).
 
 **LAB-002 — PowerShell EncodedCommand:** [Detection rule](detections/LAB-002-powershell.xml) · [Test case and investigation notes](test-cases/LAB-002-powershell.md). Validated end-to-end on 2026-11-27 (rule `100121`, alert level 7, MITRE ATT&CK `T1059.001`).
 
-**Next milestone:** sanitize LAB-002 evidence screenshots, tune detection coverage, and build additional test cases.
+**Next milestone:** LAB-003 — detect changes to Windows Run/RunOnce autostart registry values using Sysmon Event ID 13 and MITRE ATT&CK T1547.001. Validate telemetry before marking the rule as complete.
 
 ---
 *Work in progress — portfolio project focused on SOC analysis, threat hunting, and detection engineering.*
