@@ -52,11 +52,11 @@ The following images are derived from the reviewed Wazuh Dashboard screenshots, 
 
 **Sysmon process details**
 
-![Sysmon process creation evidence](../evidence/LAB-001-sysmon-captura-original-depurada.png)
+![Sysmon process creation evidence](../evidence/LAB-001-sysmon.png)
 
 **Wazuh detection alert**
 
-![Wazuh custom detection LAB-001](../evidence/LAB-001-wazuh-alert-captura-original.png)
+![Wazuh custom detection LAB-001](../evidence/LAB-001-wazuh-alert.png)
 
 ## Observed results
 On **2026-11-27**, Wazuh Threat Hunting displayed:
