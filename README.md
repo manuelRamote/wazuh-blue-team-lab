@@ -7,17 +7,51 @@ A hands-on SOC and detection engineering lab built with **Wazuh, Windows 11, and
 ## Lab architecture
 
 ```mermaid
-flowchart TD
-    A["Windows 11 Enterprise LTSC 2024<br/>Wazuh Agent 4.14.10 + Sysmon"]
-    B["Ubuntu Server / Wazuh Manager 4.14.10"]
-    C["Filebeat 7.10.2"]
-    D["Wazuh Indexer 4.14.10"]
-    E["Wazuh Dashboard 4.14.10"]
-    A -->|"Private host-only network"| B
-    B --> C --> D --> E
+flowchart LR
+    subgraph LAB["Oracle VirtualBox · Blue Team Lab"]
+        direction LR
+
+        subgraph WIN["Windows 11 Enterprise LTSC 2024"]
+            direction TB
+            S["Sysmon<br/>Endpoint telemetry"]
+            A["Wazuh Agent<br/>v4.14.10"]
+            S -->|"Windows Event Channel"| A
+        end
+
+        subgraph SERVER["Ubuntu Server · Wazuh Platform"]
+            direction LR
+            M["Wazuh Manager<br/>v4.14.10"]
+            F["Filebeat<br/>v7.10.2"]
+            I[("Wazuh Indexer<br/>v4.14.10")]
+            D["Wazuh Dashboard<br/>v4.14.10"]
+            M -->|"Security alerts"| F
+            F -->|"Indexing pipeline"| I
+            I -->|"Search and visualization"| D
+        end
+
+        A -->|"Host-only network<br/>TCP 1514"| M
+    end
+
+    H["Analyst · Web browser"] -.->|"HTTPS · TCP 443"| D
+
+    classDef endpoint fill:#eff6ff,stroke:#2563eb,color:#1e3a8a,stroke-width:1.5px;
+    classDef processing fill:#ecfdf5,stroke:#059669,color:#065f46,stroke-width:1.5px;
+    classDef storage fill:#fef3c7,stroke:#d97706,color:#78350f,stroke-width:1.5px;
+    classDef interface fill:#f5f3ff,stroke:#7c3aed,color:#4c1d95,stroke-width:1.5px;
+
+    class S,A endpoint;
+    class M,F processing;
+    class I storage;
+    class D,H interface;
+
+    style WIN fill:#f8fbff,stroke:#93c5fd,stroke-width:1px
+    style SERVER fill:#f7fef9,stroke:#86efac,stroke-width:1px
+    style LAB fill:#ffffff,stroke:#94a3b8,stroke-width:1px
 ```
 
-The lab runs on **Oracle VirtualBox**, with the Windows endpoint and Ubuntu server communicating over a private host-only network. Internet connectivity may be enabled temporarily for setup and updates; it will be disabled for isolated testing.
+**Telemetry path:** Sysmon → Wazuh Agent → Wazuh Manager → Filebeat → Indexer → Dashboard.
+
+The two virtual machines run on **Oracle VirtualBox** and communicate through a private **Host-only** network. The analyst accesses the Dashboard over HTTPS from the host. A separate NAT adapter may be enabled temporarily for downloads and updates, then disabled for isolated testing.
 
 ## Implemented and verified
 
