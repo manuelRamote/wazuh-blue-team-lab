@@ -1,0 +1,17 @@
+<!-- LAB-002: Detect PowerShell execution with -EncodedCommand / -enc.
+     Controlled benign test, Wazuh 4.14.10, validated 2026-11-27.
+     Install as /var/ossec/etc/rules/lab002_powershell.xml; avoid duplicate rule IDs. -->
+<group name="windows,sysmon,lab_detection,">
+
+  <rule id="100121" level="7">
+    <if_sid>61603</if_sid>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\(?:powershell|pwsh)\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)\s-(?:enc|encodedcommand)\s</field>
+    <description>LAB-002 - PowerShell ejecutado con EncodedCommand</description>
+    <mitre>
+      <id>T1059.001</id>
+    </mitre>
+    <group>lab_powershell,</group>
+  </rule>
+
+</group>
