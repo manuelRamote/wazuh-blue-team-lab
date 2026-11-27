@@ -1,0 +1,91 @@
+# LAB-002 — PowerShell EncodedCommand detection
+
+**Status:** Validated end-to-end on 2026-11-27 in an authorized, isolated lab.
+
+## Goal
+
+Detect when \`powershell.exe\` (or \`pwsh.exe\`) launches with the \`-EncodedCommand\` or \`-enc\` switch. This is a useful **investigation signal**, not a stand-alone indicator of malicious behavior.
+
+## Environment and data source
+
+- Wazuh 4.14.10 (Manager / Indexer / Dashboard)
+- Wazuh Agent 4.14.10 on Windows 11 Enterprise LTSC 2024 Evaluation, test agent \`001\`
+- Sysmon process creation **Event ID 1**, ingested through \`Microsoft-Windows-Sysmon/Operational\`
+- Private VirtualBox host-only network
+
+## Detection
+
+[Rule XML](../detections/LAB-002-powershell.xml)
+
+| Property | Value |
+|---|---|
+| Rule ID | \`100121\` |
+| Level | \`7\` |
+| Parent Wazuh rule | \`61603\` (Sysmon process creation) |
+| Target executable | \`win.eventdata.image\` ending in \`powershell.exe\` or \`pwsh.exe\` |
+| Command-line condition | \`win.eventdata.commandLine\` containing \`-enc\` or \`-EncodedCommand\` preceded/followed by whitespace |
+| MITRE ATT&CK | \`T1059.001\` — PowerShell |
+| Tactic shown in the alert | Execution |
+
+## Reproduce safely
+
+**On the Wazuh Manager**: save the rule as \`/var/ossec/etc/rules/lab002_powershell.xml\`, validate it, and reload the Manager only after validation:
+
+\`\`\`bash
+sudo /var/ossec/bin/wazuh-analysisd -t
+sudo systemctl restart wazuh-manager
+sudo systemctl is-active wazuh-manager
+\`\`\`
+
+**On the lab Windows VM**: from PowerShell, prepare and execute a harmless payload that only prints a marker. Windows PowerShell expects \`-EncodedCommand\` input as Base64 of UTF-16LE:
+
+\`\`\`powershell
+$comando = 'Write-Output "LAB-002-Wazuh"'
+$encoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($comando))
+powershell.exe -NoProfile -EncodedCommand $encoded
+\`\`\`
+
+Expected console output:
+
+\`\`\`text
+LAB-002-Wazuh
+\`\`\`
+
+**In Wazuh Dashboard → Threat Hunting → Events**: select a time range that covers the test, then search:
+
+\`\`\`text
+agent.id: "001" AND rule.id: "100121"
+\`\`\`
+
+## Verified findings
+
+On **2026-11-27**, the lab generated an alert with:
+
+| Observed field | Value |
+|---|---|
+| Agent | \`Win11-SOC-LAB\` |
+| Rule ID | \`100121\` |
+| Rule level | \`7\` |
+| Description | \`LAB-002 - PowerShell ejecutado con EncodedCommand\` |
+| Process image | \`C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe\` |
+| Process parent | \`powershell_ise.exe\` |
+| Process ID / Parent PID | \`4348\` / \`6480\` |
+| Integrity level | \`High\` |
+| Command-line indicator | \`-NoProfile -EncodedCommand\` followed by a Base64-encoded string |
+| MITRE ATT&CK | \`T1059.001\` — PowerShell; tactic: Execution |
+| Alert timestamp (Dashboard local time) | 2026-11-27 13:24:30.010 |
+
+The test PowerShell session printed \`LAB-002-Wazuh\`. The Wazuh event included the command-line argument, source process and parent relationship. These observations confirm the telemetry-to-alert path for the test.
+
+## Detection limitations / false positives
+
+- **EncodedCommand is not inherently malicious**. Legitimate automation, administration, orchestration, and scripts can also use it.
+- This introductory regex covers \`-enc\` and \`-EncodedCommand\` but not every PowerShell parameter abbreviation or spacing/quoting variation. It should not be treated as comprehensive detection coverage.
+- Proposed improvements include pairing with unusual parent processes, execution context, signer information, specific decoded content, and temporal correlations with other alerts.
+- MITRE mapping describes the observed execution technique; it does not mean the test was an attack.
+
+## Evidence handling
+
+The event and rule screenshots were reviewed. Images are **not included yet** pending sanitization of raw event identifiers (username, IP, hashes and GUIDs), as well as removal of irrelevant fields.
+
+No credentials, secret material, authentication keys or raw event exports should be committed to this repository.
