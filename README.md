@@ -1,0 +1,1 @@
+# wazuh-blue-team-lab
