@@ -29,7 +29,7 @@ The lab runs on **Oracle VirtualBox**, with the Windows endpoint and Ubuntu serv
 - [x] Sysmon Operational channel configured in the Wazuh Agent.
 - [x] Wazuh Threat Hunting displays alerts from the Windows agent and the Sysmon channel.
 - [x] Local `whoami.exe` process creation confirmed in Sysmon.
-- [ ] Custom `whoami.exe` detection tested end-to-end.
+- [x] Custom `whoami.exe` detection tested end-to-end (LAB-001, rule `100120`, level 5).
 - [ ] Additional process, PowerShell, and persistence detection use cases.
 - [ ] Investigation write-ups, screenshots, and detection tuning.
 
@@ -70,13 +70,11 @@ Folders will be added as their first reviewed artifacts become available.
 
 This is a **defensive, isolated lab**. Do not commit credentials, private keys, `client.keys`, raw configuration archives, authentication tokens, or unredacted infrastructure details. All test activity should remain within authorized lab systems.
 
-## Next milestone
+## First validated detection
 
-Build and validate the first custom Wazuh rule for `whoami.exe` process creation, including:
-- Rule XML and matching conditions
-- Test execution and event details
-- Wazuh alert evidence
-- False-positive considerations
+**LAB-001 — whoami.exe process creation:** [Detection rule](detections/LAB-001-whoami.xml) · [Test case and investigation notes](test-cases/LAB-001-whoami.md). Validated end-to-end on 2026-11-27 (rule `100120`, alert level 5).
+
+**Next milestone:** expand process-creation investigations, review false positives, and add sanitized screenshots and evidence.
 
 ---
 *Work in progress — portfolio project focused on SOC analysis, threat hunting, and detection engineering.*
