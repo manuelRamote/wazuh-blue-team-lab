@@ -59,4 +59,4 @@ The alert was visibly returned in the dashboard. Earlier validation also confirm
 - **High false-positive potential:** `whoami.exe` is a standard administrative and diagnostic utility. Alerting on every execution is useful for learning, but noisy in production.
 - Potential improvements: correlate with unusual parent processes, execution user, command-line patterns, unexpected execution context, or neighboring suspicious activity.
 - No malicious intent is claimed for this test.
-- Screenshots and full event fields will be added after review and sanitization; no credentials or agent keys should be committed.
+- The 3-page dashboard event export was reviewed. A sanitized field-level evidence record is available in [evidence/LAB-001-event-details.md](../evidence/LAB-001-event-details.md). The original PDF is deliberately not committed, because it contains host-specific identifiers. No credentials or agent keys should be committed.
