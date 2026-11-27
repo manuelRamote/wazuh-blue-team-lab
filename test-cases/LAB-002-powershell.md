@@ -84,8 +84,30 @@ The test PowerShell session printed `LAB-002-Wazuh`. The Wazuh event included th
 - Proposed improvements include pairing with unusual parent processes, execution context, signer information, specific decoded content, and temporal correlations with other alerts.
 - MITRE mapping describes the observed execution technique; it does not mean the test was an attack.
 
+## Visual evidence
+
+The following screenshots are taken from the **real lab execution and Wazuh Dashboard**, not a simulated interface. The Sysmon event image has selected values redacted (IP, hashes, logon identifiers, user and process GUIDs), while preserving the original field names, process ancestry, and `-EncodedCommand` argument.
+
+### 1. Controlled PowerShell execution
+The test command encodes a harmless `Write-Output` statement and displays `LAB-002-Wazuh`.
+
+![LAB-002 benign EncodedCommand execution](../evidence/LAB-002-powershell-encodedcommand-console.png)
+
+### 2. Alert in Wazuh Threat Hunting
+The Windows test agent generates the alert for custom rule `100121` at level `7`.
+
+![LAB-002 alert in Threat Hunting](../evidence/LAB-002-threat-hunting-overview.png)
+
+### 3. Sysmon process creation details
+The event shows `powershell.exe`, the `-EncodedCommand` parameter, `powershell_ise.exe` as parent process, and integrity level `High`. Fields not needed for this exercise are redacted.
+
+![LAB-002 sanitized Sysmon process creation](../evidence/LAB-002-sysmon-event-depurado.png)
+
+### 4. Custom rule and MITRE ATT&CK mapping
+The alert identifies rule `100121`, severity `7` and technique `T1059.001` (PowerShell) under the Execution tactic.
+
+![LAB-002 Wazuh rule and MITRE mapping](../evidence/LAB-002-wazuh-alert-details.png)
+
 ## Evidence handling
 
-The event and rule screenshots were reviewed. Images are **not included yet** pending sanitization of raw event identifiers (username, IP, hashes and GUIDs), as well as removal of irrelevant fields.
-
-No credentials, secret material, authentication keys or raw event exports should be committed to this repository.
+The original screenshots remain outside the repository. Public-facing evidence is cropped or redacted where appropriate, and no secret material or authentication keys are committed. This is a controlled benign test, not an actual intrusion.
