@@ -29,8 +29,9 @@ The two virtual machines run on **Oracle VirtualBox** and communicate through a 
 - [x] LAB-003: Registry Run key modification detected with Sysmon Event ID 13 (rule `100122`, level 8).
 - [x] LAB-003: RunOnce registry value modification independently validated with rule `100122`.
 - [ ] Add negative-control tests and broader edge-case coverage.
-- [x] Investigation write-ups and screenshot evidence for LAB-001, LAB-002, and LAB-003.
+- [x] Investigation write-ups and screenshot evidence for LAB-001 through LAB-005.
 - [x] LAB-004: Sysmon Event ID 3 PowerShell connection detected (rule `100123`, level 6); curl.exe negative control observed in Sysmon.
+- [x] LAB-005: Scheduled task creation command detected (Sysmon Event ID 1, rule `100124`, level 8); `/Query` negative control recorded by Sysmon.
 - [ ] Detection tuning and broader coverage.
 
 ## Initial telemetry validation
@@ -48,7 +49,7 @@ Wazuh also shows alerts originating from the Windows agent and Sysmon channel. *
 ```text
 wazuh-blue-team-lab/
 ├── README.md
-├── detections/      # XML detection rules (LAB-001–LAB-004)
+├── detections/      # XML detection rules (LAB-001–LAB-005)
 ├── test-cases/      # Reproducible procedures and investigation notes
 └── evidence/        # Sanitized screenshots and event details
 ```
@@ -79,7 +80,9 @@ This is a **defensive, isolated lab**. Do not commit credentials, private keys, 
 
 **LAB-004 — Process-aware network connection:** [Detection rule](detections/LAB-004-network.xml) · [Test case and visual evidence](test-cases/LAB-004-network.md). Sysmon Event ID `3`, rule `100123`, level `6`. Positive PowerShell alert confirmed; negative curl.exe test showed no matching custom alert in the Manager query. Manager-side ingestion for curl remains to be verified for full coverage.
 
-**Next milestone:** Extend network detection coverage and perform Manager-side validation of negative-control telemetry.
+**LAB-005 — Scheduled Task Creation:** [Detection rule](detections/LAB-005-scheduled-tasks.xml) · [Test case and visual evidence](test-cases/LAB-005-scheduled-tasks.md). Sysmon Event ID `1`, rule `100124`, severity `8`, ATT&CK `T1053.005`. A `schtasks.exe /Create` alert was confirmed in Wazuh Dashboard. A `/Query` test was observed in Sysmon and produced no matching `100124` alert; Manager-side ingestion for that negative event has not been independently confirmed. Task cleanup remains pending confirmation.
+
+**Next milestone:** Confirm deletion of the LAB-005 test task, verify Manager ingestion for negative controls, and expand detection coverage.
 
 ---
 *Work in progress — portfolio project focused on SOC analysis, threat hunting, and detection engineering.*
