@@ -151,7 +151,7 @@ schtasks.exe /Delete /TN "WazuhLab005" /F
 schtasks.exe /Query /TN "WazuhLab005"
 ```
 
-The second command should report that the task cannot be found. **Cleanup is pending user confirmation** in the published evidence.
+The second command should report that the task cannot be found. **Cleanup check performed on 2026-12-01:** an administrator ran `Get-ScheduledTask -TaskName 'WazuhLab005' -ErrorAction SilentlyContinue` on the Windows lab endpoint; it returned no matching task. The test task is therefore **not present in the current Task Scheduler listing**. The exact deletion action was not recorded, so no deletion command is claimed to have been executed.
 
 ## Limitations and future improvements
 
