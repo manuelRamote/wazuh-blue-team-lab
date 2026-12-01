@@ -85,11 +85,11 @@ This is a **defensive, isolated lab**. Do not commit credentials, private keys, 
 
 **LAB-004 — Process-aware network connection:** [Detection rule](detections/LAB-004-network.xml) · [Test case and visual evidence](test-cases/LAB-004-network.md). Sysmon Event ID `3`, rule `100123`, level `6`. Positive PowerShell alert confirmed; negative curl.exe test showed no matching custom alert in the Manager query. Manager-side ingestion for curl remains to be verified for full coverage.
 
-**LAB-005 — Scheduled Task Creation:** [Detection rule](detections/LAB-005-scheduled-tasks.xml) · [Test case and visual evidence](test-cases/LAB-005-scheduled-tasks.md). Sysmon Event ID `1`, rule `100124`, severity `8`, ATT&CK `T1053.005`. A `schtasks.exe /Create` alert was confirmed in Wazuh Dashboard. A `/Query` test was observed in Sysmon and produced no matching `100124` alert; Manager-side ingestion for that negative event has not been independently confirmed. Task cleanup remains pending confirmation.
+**LAB-005 — Scheduled Task Creation:** [Detection rule](detections/LAB-005-scheduled-tasks.xml) · [Test case and visual evidence](test-cases/LAB-005-scheduled-tasks.md). Sysmon Event ID `1`, rule `100124`, severity `8`, ATT&CK `T1053.005`. A `schtasks.exe /Create` alert was confirmed in Wazuh Dashboard. A `/Query` test was observed in Sysmon and produced no matching `100124` alert; Manager-side ingestion for that negative event has not been independently confirmed. Task absence checked on 2026-12-01: no `WazuhLab005` task returned by `Get-ScheduledTask`.
 
 **LAB-006 — Failed Logon Correlation / Possible Brute Force:** [Custom rule XML](detections/LAB-006-failed-logon-correlation.xml) · [Test case, findings and limitations](test-cases/LAB-006-failed-logons.md). Windows Security Event ID `4625`, Wazuh base rule `60122` (level 5), custom correlation rule `100150` (level 10, ATT&CK `T1110`), five simulated failures within 60 seconds. Positive correlation observed on 2026-12-01 at 19:05:55; four screenshot evidences linked in the report; cross-user negative controls remain pending.
 
-**Next milestone:** Verify LAB-003/005/006 test-artifact cleanup, then complete negative controls and correlation separation.
+**Next milestone:** Finish explicit LAB-003 Run/RunOnce cleanup verification; run LAB-006 negative/cross-user tests while keeping its temporary user enabled, then disable or remove the account. LAB-005 task is absent and Wazuh archive settings are off.
 
 ---
 *Work in progress — portfolio project focused on SOC analysis, threat hunting, and detection engineering.*
