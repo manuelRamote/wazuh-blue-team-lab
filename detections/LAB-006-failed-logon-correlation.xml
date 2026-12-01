@@ -1,0 +1,14 @@
+<!-- LAB-006: Correlate Windows failed logons (Security Event ID 4625).
+     Validated in an isolated Windows 11 / Wazuh lab on 2026-12-01.
+     Original rule installed in /var/ossec/etc/rules/local_rules.xml.
+     Do not duplicate the rule ID if it is already present there. -->
+<group name="windows,authentication_failed,brute_force,">
+  <rule id="100150" level="10" frequency="5" timeframe="60">
+    <if_matched_sid>60122</if_matched_sid>
+    <same_field>win.eventdata.targetUserName</same_field>
+    <description>LAB SOC - Posible fuerza bruta: multiples intentos fallidos para el mismo usuario en 60 segundos</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+  </rule>
+</group>
