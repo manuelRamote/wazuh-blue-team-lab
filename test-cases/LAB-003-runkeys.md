@@ -117,6 +117,20 @@ These are **observations from this lab**, not proof of a Wazuh product defect. T
 
 ## Evidence
 
+### Wazuh Dashboard — Threat Hunting (diagnostic validation)
+
+These are **authentic screenshots from Wazuh Dashboard**, captured during the first successful **minimal diagnostic rule** test using `<if_sid>92300</if_sid>`. At that time, the rule description read `LAB-003 - Prueba de deteccion de persistencia en Run Keys`. They confirm that custom rule `100122` was displayed in the web interface at **level 8**, with mapping to **MITRE ATT&CK T1547.001**. They **do not** depict the later tuned-regex or RunOnce validation; those are documented separately with Manager evidence.
+
+**Custom rule 100122 visible in Threat Hunting:**
+
+![LAB-003 diagnostic custom rule alert in Wazuh Threat Hunting](../evidence/LAB-003-wazuh-threat-hunting-diagnostic.png)
+
+**Alert details and ATT&CK mapping:**
+
+![LAB-003 diagnostic Wazuh alert details and MITRE ATT&CK](../evidence/LAB-003-wazuh-alert-mitre-diagnostic.png)
+
+### Final rule and Manager validation
+
 **Final custom XML rule** (real editor screenshot):
 
 ![LAB-003 XML rule after tuning](../evidence/LAB-003-rule-validated.png)
