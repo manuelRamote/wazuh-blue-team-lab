@@ -157,7 +157,7 @@ Disable-LocalUser -Name "WazuhLab006"
 # Remove-LocalUser -Name "WazuhLab006"
 ```
 
-**Limpieza no confirmada:** no se ha afirmado que la cuenta se haya eliminado o deshabilitado.
+**Estado comprobado (2026-12-01):** `Get-LocalUser` devolvió `WazuhLab006`, `Enabled=True`, descripción `Usuario de pruebas para laboratorio Wazuh`. Se conserva habilitada de forma intencionada para las pruebas negativas de correlación del punto M03 del [plan de mejora](../ROADMAP.md). **Pendiente:** deshabilitarla o eliminarla al concluir esas pruebas. No se ha afirmado que esté limpia o deshabilitada.
 
 ## Posibles mejoras
 
