@@ -1,10 +1,10 @@
 # LAB-003 — Detecting Windows Registry Run/RunOnce persistence with Sysmon and Wazuh
 
-**Status:** LAB-003 custom detection successfully validated for a Windows **Run** value modification on **2026-12-01**. The rule also includes **RunOnce** in its match pattern, but RunOnce has **not yet been independently tested**.
+**Status:** Custom rule `100122` successfully validated for both Windows **Run** and **RunOnce** value modifications on **2026-12-01**. Negative-control testing and production tuning are still pending.
 
 ## Objective
 
-Identify changes to auto-start registry values associated with **MITRE ATT&CK T1547.001 — Registry Run Keys / Startup Folder**. The controlled demonstration points a current-user Run value to the legitimate `notepad.exe` application. No malicious software is deployed.
+Identify changes to auto-start registry values associated with **MITRE ATT&CK T1547.001 — Registry Run Keys / Startup Folder**. The controlled demonstrations point current-user Run and RunOnce values to the legitimate `notepad.exe` application. No malicious software is deployed.
 
 ## Environment
 
@@ -80,7 +80,31 @@ On **2026-12-01**, `alerts.json` contained a **new** alert with:
 - **Target value name:** `WazuhLab003Regex`
 - **ATT&CK technique:** `T1547.001`
 
-This proves the final configured rule matches the Windows **Run** test value. It does **not** establish comprehensive Run/RunOnce detection coverage, nor that the action was malicious.
+This validates the **Run** test value, while a later independent **RunOnce** test confirmed that the same final rule detects a modification of `WazuhLab003RunOnce` (Sysmon ID `13`, event type `SetValue`, rule `100122`, level `8`). The screenshots and archived event confirm end-to-end detection, not malicious intent or comprehensive production coverage.
+
+## RunOnce validation — independent test
+
+The RunOnce value did not initially exist on the lab endpoint, so the first attempted test did not generate the expected registry event. After creating the missing registry key, the same detection rule triggered for `RunOnce`:
+
+```powershell
+$runOnceKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\RunOnce'
+if (-not (Test-Path -LiteralPath $runOnceKey)) {
+    New-Item -Path $runOnceKey | Out-Null
+}
+New-ItemProperty -Path $runOnceKey -Name 'WazuhLab003RunOnce' -Value 'C:\Windows\System32\notepad.exe' -PropertyType String -Force
+Get-ItemPropertyValue -Path $runOnceKey -Name 'WazuhLab003RunOnce'
+```
+
+- **Archive:** Event ID `13` with `SetValue` and a target ending in `\CurrentVersion\RunOnce\WazuhLab003RunOnce`.
+- **Alert:** `100122` with description `LAB-003 - Modificacion de clave Run/RunOnce por ...PowerShell_ISE.exe`.
+- **Timestamp recorded in the alert:** `2026-12-01T13:17:59.275+00:00`.
+- **Outcome:** confirmed **RunOnce** detection by the same custom rule, level `8`.
+
+**Real terminal screenshot (cropped to avoid exposing the Windows user's SID):**
+
+![LAB-003 RunOnce custom Wazuh alert](../evidence/LAB-003-runonce-alert-evidence.png)
+
+**Cleanup:** remove the `WazuhLab003RunOnce` value after the test. The `RunOnce` key itself may be removed *only if it was created specifically for this test and contains no other values or subkeys*. The registry cleanup and restoration of `logall_json=no` should be verified before closing the environment.
 
 ## Investigation: why the first attempts did not alert
 
@@ -103,7 +127,7 @@ These are **observations from this lab**, not proof of a Wazuh product defect. T
 
 ## Limitations and follow-up
 
-- This lab has verified a **Run** registry modification only. Test **RunOnce**, and consider negative-control testing (e.g. changes to unrelated registry paths) before treating the rule as broadly validated.
+- Both **Run** and **RunOnce** test modifications are verified end-to-end. Add negative-control testing (e.g. changes to unrelated registry paths) and broader edge cases before claiming production-ready coverage.
 - Registry auto-start entries are used legitimately by software. Production detections need tuning for signed software, trusted applications, user context, prevalence, and accompanying suspicious behavior.
 - **Restore `<logall_json>no</logall_json>`** in `/var/ossec/etc/ossec.conf` after troubleshooting, then restart Wazuh Manager to avoid unnecessary archive growth.
 - Avoid committing raw archived event JSON with lab-specific SIDs, usernames, process GUIDs, IP addresses, or passwords.
