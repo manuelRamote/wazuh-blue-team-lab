@@ -116,13 +116,13 @@ sudo systemctl is-active wazuh-manager
 
 El quinto intento es coherente con la activación de la regla de correlación en lugar de producir otra alerta integrada individual en esa ronda. Esta interpretación se basa en los resultados visibles del Dashboard.
 
-## Control negativo — cuatro fallos en menos de 60 segundos (verificación parcial)
+## Control negativo validado — cuatro fallos en menos de 60 segundos
 
 **Fecha:** 2026-12-01. Se ejecutaron cuatro intentos fallidos con `WazuhLab006` mediante `Start-Process -Credential`. En el endpoint se observaron **cuatro eventos Windows Security 4625** entre **19:31:44** y **19:31:47** (hora mostrada por Windows). Wazuh Threat Hunting, sin filtro de regla y en una ventana de 15 minutos, mostró **cuatro alertas 60122 nuevas** asociadas al agente `Win11-SOC-LAB`, a las **19:31:46.291**, **19:31:47.291**, **19:31:47.303** y **19:31:49.052** (hora del Dashboard). Los otros cinco resultados visibles en esa ventana corresponden a instantes anteriores y no forman parte de esta ronda.
 
-**Importante:** la captura aportada **no filtra por `rule.id: 100150`**, por lo que todavía **no demuestra ausencia de alerta de correlación**. No se clasifica la prueba negativa como superada hasta consultar la regla `100150` en la franja temporal de la ejecución y confirmar cero resultados. Tampoco se ha subido aún al repositorio una captura dedicada de este control.
+**Resultado de correlación:** una consulta adicional en **Threat Hunting → Events** con `rule.id: 100150` y el rango relativo **Last 15 minutes**, realizada poco después de los intentos, mostró **“No results match your search criteria”**. La ventana relativa cubría el ensayo de las 19:31. Por tanto, en esta ejecución se verificaron **4 eventos 4625 + 4 alertas 60122 + 0 alertas 100150**. Es una **prueba negativa observada**, no garantía de ausencia de falsos positivos con otros datos. La captura del resultado `0 hits` se conserva en la conversación original; **aún está pendiente incorporarla a `evidence/`** y sustituir el intervalo relativo por uno absoluto para futuras reproducciones.
 
-**Consulta pendiente:** Threat Hunting → Events → buscar `rule.id: 100150`, rango absoluto que cubra **2026-12-01 19:31–19:33**, agente `Win11-SOC-LAB`; comprobar cero resultados y documentar evidencia.
+**Prueba reproducible:** seleccionar el **1 de diciembre de 2026, 19:31–19:33**, filtrar por `rule.id: 100150` y el agente `Win11-SOC-LAB`, y confirmar que no hay resultados para ese intervalo.
 
 ### Evidencias visuales
 
