@@ -1,0 +1,68 @@
+# Roadmap de mejora — Wazuh Blue Team Lab
+
+**Fecha de revisión:** 2026-12-01  
+**Objetivo:** elevar este laboratorio de SOC / Detection Engineering desde pruebas positivas funcionales hasta un portfolio verificable, reproducible y apto para revisión técnica.
+
+> Estados: [x] completado · [ ] pendiente. Se marca un punto como completado solo cuando se cumple su criterio de aceptación. Mantener el README y los informes alineados con las pruebas observadas, sin presentar pruebas pendientes como realizadas.
+
+## P0 — Evidencias y limpieza
+
+- [ ] **M01 — Completar evidencia visual LAB-006.**
+  - Subir a `evidence/`: `LAB-006-windows-4625.png`, `LAB-006-wazuh-60122.png`, `LAB-006-wazuh-100150.png`, `LAB-006-wazuh-mitre.png`.
+  - Comprobar que son capturas reales, legibles, sin secretos ni identificadores innecesarios.
+  - Añadir referencias Markdown a cada imagen en [LAB-006](test-cases/LAB-006-failed-logons.md) y verificar que GitHub las renderiza.
+  - **Criterio de aceptación:** cuatro imágenes existentes en GitHub, enlaces correctos e informe LAB-006 renderizando las evidencias.
+  - **Estado:** archivos PNG preparados fuera del repositorio; subida pendiente.
+
+- [ ] **M02 — Verificar y documentar limpieza del laboratorio.**
+  - LAB-003: eliminar valores Run/RunOnce de prueba y restaurar opciones temporales de archivado (`logall_json`) si procede.
+  - LAB-005: confirmar eliminación de la tarea `WazuhLab005`.
+  - LAB-006: deshabilitar o borrar la cuenta local `WazuhLab006` cuando ya no se utilice.
+  - **Criterio de aceptación:** comandos y resultados documentados; sin cambios persistentes de prueba innecesarios.
+
+## P1 — Calidad técnica
+
+- [ ] **M03 — Completar controles positivos/negativos y correlación.**
+  - LAB-001: evaluar falsos positivos de `whoami.exe` y contexto.
+  - LAB-002: probar variantes admitidas de PowerShell y controles negativos.
+  - LAB-003: introducir una modificación de registro fuera de Run/RunOnce, sin alerta 100122.
+  - LAB-004: verificar recepción por Manager del evento de `curl.exe` usado como control negativo.
+  - LAB-005: verificar recepción por Manager del evento `schtasks /Query` y ausencia de regla 100124.
+  - LAB-006: cuatro fallos en 60 s; cinco fallos entre dos usuarios; cinco fallos fuera de ventana; comprobar `targetUserName` real.
+  - **Criterio de aceptación:** resultados positivos y negativos trazables, con explicaciones de posibles falsos positivos y límites de cobertura.
+
+- [ ] **M04 — Publicar configuración reproducible y saneada.**
+  - Añadir configuración mínima de Sysmon que permita reproducir los Event ID 1, 3 y 13 utilizados en los laboratorios.
+  - Documentar Wazuh Agent (canales Security y Sysmon), despliegue de reglas y versiones, puertos y validación `wazuh-analysisd -t`.
+  - Aclarar los pasos que requieren privilegios y los efectos sobre Windows (registro, tarea programada, cuentas).
+  - **Criterio de aceptación:** otro analista puede reconstruir el flujo de telemetría y generar las detecciones en un entorno autorizado sin depender del historial de chat.
+
+- [ ] **M05 — Incorporar tests reproducibles de reglas.**
+  - Conservar eventos de prueba ficticios/saneados y resultados esperados por regla.
+  - Automatizar validaciones de formato y duplicidad de IDs; investigar un flujo seguro de pruebas con `wazuh-logtest` compatible con la versión instalada.
+  - **Criterio de aceptación:** hay pruebas ejecutables/documentadas para al menos una regla con control positivo y negativo, extensibles al resto.
+
+## P2 — Presentación para portfolio
+
+- [ ] **M06 — Mejorar README principal y arquitectura.**
+  - Tabla-resumen de seis detecciones: datos, regla, ATT&CK, severidad, estado, prueba y enlace.
+  - Actualizar diagrama para mostrar **Security 4625** además de los eventos Sysmon.
+  - Explicar nivel de madurez: pruebas de laboratorio validadas, no reglas listas para producción.
+  - Unificar idioma principal y revisar ortografía, consistencia y nomenclatura.
+  - **Criterio de aceptación:** un visitante entiende el valor del laboratorio en menos de un minuto.
+
+- [ ] **M07 — Preparar publicación segura y metadatos de GitHub.**
+  - Añadir descripción y topics relevantes; seleccionar licencia conscientemente.
+  - Revisar PNG, rutas, IP de laboratorio, nombres y material sensible antes de cambiar visibilidad.
+  - Crear un `.gitignore` adecuado para descartar credenciales, logs locales, certificados, archivos de VM y exportaciones crudas.
+  - **Criterio de aceptación:** repositorio revisado, sin secretos, metadatos completos y decisión explícita sobre visibilidad pública.
+
+## Registro de progreso
+
+| Fecha | Acción | Estado |
+|---|---|---|
+| 2026-12-01 | Auditoría de reglas, procedimientos, enlaces y estructura de LAB-001 a LAB-006 | Completada |
+| 2026-12-01 | Crear plan de mejoras en GitHub | Completada |
+| 2026-12-01 | M01: capturas PNG preparadas para incorporación | Pendiente de subida al repositorio |
+
+> **Siguiente paso:** completar M01; después, M02 (limpieza del laboratorio).
