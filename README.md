@@ -89,7 +89,7 @@ This is a **defensive, isolated lab**. Do not commit credentials, private keys, 
 
 **LAB-006 — Failed Logon Correlation / Possible Brute Force:** [Custom rule XML](detections/LAB-006-failed-logon-correlation.xml) · [Test case, findings and limitations](test-cases/LAB-006-failed-logons.md). Windows Security Event ID `4625`, Wazuh base rule `60122` (level 5), custom correlation rule `100150` (level 10, ATT&CK `T1110`), five simulated failures within 60 seconds. Positive correlation observed on 2026-12-01 at 19:05:55; four screenshot evidences linked in the report; cross-user negative controls remain pending.
 
-**Next milestone:** Finish explicit LAB-003 Run/RunOnce cleanup verification; run LAB-006 negative/cross-user tests while keeping its temporary user enabled, then disable or remove the account. LAB-005 task is absent and Wazuh archive settings are off.
+**Next milestone:** Run LAB-006 negative/cross-user correlation tests while retaining its temporary test user, then disable/remove that account to close M02. LAB-003 Run/RunOnce is clean in the inspected HKCU, LAB-005 task is absent, and Wazuh archive settings are off.
 
 ---
 *Work in progress — portfolio project focused on SOC analysis, threat hunting, and detection engineering.*
