@@ -1,0 +1,15 @@
+<!-- LAB-004: Identify PowerShell network connections to the lab Wazuh dashboard.
+     Tested against Wazuh 4.14.10 and Sysmon Event ID 3 on 2026-12-01.
+     Lab-only target IP and port; not a generalized malicious-network rule.
+     Install as /var/ossec/etc/rules/lab004_network.xml. -->
+<group name="windows,sysmon,lab_detection,">
+  <rule id="100123" level="6">
+    <if_sid>61605</if_sid>
+    <field name="win.eventdata.image" type="pcre2">(?i)(?:powershell(?:_ise)?|pwsh)\.exe$</field>
+    <field name="win.eventdata.protocol" type="pcre2">(?i)^tcp$</field>
+    <field name="win.eventdata.destinationIp" type="pcre2">^192\.168\.56\.10$</field>
+    <field name="win.eventdata.destinationPort" type="pcre2">^443$</field>
+    <description>LAB-004 - Conexion HTTPS iniciada por PowerShell hacia servidor del laboratorio</description>
+    <group>lab_network,</group>
+  </rule>
+</group>

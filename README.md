@@ -30,6 +30,7 @@ The two virtual machines run on **Oracle VirtualBox** and communicate through a 
 - [x] LAB-003: RunOnce registry value modification independently validated with rule `100122`.
 - [ ] Add negative-control tests and broader edge-case coverage.
 - [x] Investigation write-ups and screenshot evidence for LAB-001, LAB-002, and LAB-003.
+- [x] LAB-004: Sysmon Event ID 3 PowerShell connection detected (rule `100123`, level 6); curl.exe negative control observed in Sysmon.
 - [ ] Detection tuning and broader coverage.
 
 ## Initial telemetry validation
@@ -47,7 +48,7 @@ Wazuh also shows alerts originating from the Windows agent and Sysmon channel. *
 ```text
 wazuh-blue-team-lab/
 ├── README.md
-├── detections/      # XML detection rules (LAB-001–LAB-003)
+├── detections/      # XML detection rules (LAB-001–LAB-004)
 ├── test-cases/      # Reproducible procedures and investigation notes
 └── evidence/        # Sanitized screenshots and event details
 ```
@@ -76,7 +77,9 @@ This is a **defensive, isolated lab**. Do not commit credentials, private keys, 
 
 **LAB-003 — Windows Run-key persistence:** [Detection rule](detections/LAB-003-runkeys.xml) · [Test case and investigation notes](test-cases/LAB-003-runkeys.md). Verified with Windows Run value `WazuhLab003Regex` on 2026-12-01 (rule `100122`, level 8, MITRE ATT&CK `T1547.001`). Run and RunOnce both validated on 2026-12-01.
 
-**Next milestone:** Complete LAB-003 cleanup (`logall_json=no`, remove test values), then add negative-control tests and expand detection tuning.
+**LAB-004 — Process-aware network connection:** [Detection rule](detections/LAB-004-network.xml) · [Test case and visual evidence](test-cases/LAB-004-network.md). Sysmon Event ID `3`, rule `100123`, level `6`. Positive PowerShell alert confirmed; negative curl.exe test showed no matching custom alert in the Manager query. Manager-side ingestion for curl remains to be verified for full coverage.
+
+**Next milestone:** Extend network detection coverage and perform Manager-side validation of negative-control telemetry.
 
 ---
 *Work in progress — portfolio project focused on SOC analysis, threat hunting, and detection engineering.*
