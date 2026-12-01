@@ -118,14 +118,25 @@ El quinto intento es coherente con la activación de la regla de correlación en
 
 ### Evidencias visuales
 
-Las capturas originales de Windows y Wazuh se recopilaron durante la sesión. **Pendiente subir imágenes saneadas a `evidence/`** para mostrarlas aquí, sin introducir capturas ficticias.
+Las siguientes imágenes corresponden a **capturas reales del laboratorio** (Windows 11 y Wazuh Dashboard) obtenidas durante la validación del **1 de diciembre de 2026**. Las evidencias son de pruebas controladas, no de un ataque real.
 
-Se deben incorporar como mínimo:
+**1. Windows Security — eventos 4625 tras los intentos fallidos**
 
-- `LAB-006-windows-4625.png` — consulta real de eventos 4625.
-- `LAB-006-wazuh-60122.png` — alertas de origen (regla 60122).
-- `LAB-006-wazuh-100150.png` — alerta personalizada con nivel 10.
-- `LAB-006-wazuh-mitre.png` — panel con MITRE T1110.
+![LAB-006: Eventos Windows Security 4625 para la cuenta de laboratorio](../evidence/LAB-006-windows-4625.png)
+
+**2. Wazuh Threat Hunting — regla integrada 60122, nivel 5**
+
+![LAB-006: Alertas Wazuh 60122 de autenticación fallida](../evidence/LAB-006-wazuh-60122.png)
+
+**3. Wazuh Threat Hunting — activación de la regla de correlación 100150, nivel 10**
+
+![LAB-006: Alerta personalizada Wazuh 100150 de posible fuerza bruta](../evidence/LAB-006-wazuh-100150.png)
+
+**4. Dashboard — nivel de alerta 10 y técnica MITRE ATT&CK T1110 (Brute Force)**
+
+![LAB-006: Panel MITRE ATT&CK T1110 para la regla de correlación](../evidence/LAB-006-wazuh-mitre.png)
+
+**Trazabilidad:** los archivos PNG están versionados en `evidence/` y las condiciones/observaciones técnicas están documentadas en las secciones anteriores. La correspondencia exacta del campo `targetUserName` con cada evento de correlación continúa pendiente de validación adicional.
 
 ## Interpretación SOC y limitaciones
 
