@@ -1,0 +1,156 @@
+# LAB-006 — Correlación de intentos fallidos de inicio de sesión (Windows 4625 + Wazuh)
+
+**Estado:** Detección end-to-end **validada el 2026-12-01**. Se observaron cinco fallos de autenticación controlados y una alerta de correlación personalizada `100150` (nivel 10) en Wazuh Dashboard. No se ha realizado todavía una validación independiente de aislamiento por usuario, controles negativos o falsos positivos.
+
+## Objetivo
+
+Identificar una posible secuencia de **fuerza bruta** cuando se produzcan varios eventos Windows Security **4625** dentro de una ventana de **60 segundos**. La regla correlaciona alertas previas de Wazuh (`60122`) y utiliza el nombre de usuario de destino como campo de agrupación. Cinco errores de contraseña no prueban por sí solos un ataque malicioso.
+
+Técnica asociada: [MITRE ATT&CK T1110 — Brute Force](https://attack.mitre.org/techniques/T1110/).
+
+## Entorno y fuentes de datos
+
+- Endpoint Windows: `Win11-SOC-LAB` (Windows 11 de laboratorio).
+- Fuente: canal **Windows Security**, Event ID `4625` (anomalía de autenticación).
+- Wazuh Agent con recolección `<location>Security</location>` y `<log_format>eventchannel</log_format>`.
+- Servidor: `SOC-Wazuh-Server`, con Wazuh Manager, Indexer y Dashboard.
+- Cuenta local de prueba sin privilegios administrativos: `WazuhLab006`.
+- Regla integrada de Wazuh: `60122`, nivel `5`, *Logon Failure - Unknown user or bad password*.
+- Regla personalizada: `100150`, nivel `10`, **T1110**.
+- A diferencia de los LAB-001–005, este ejercicio usa el **registro Security**, no Sysmon.
+
+## Regla de correlación
+
+[Ver XML de LAB-006](../detections/LAB-006-failed-logon-correlation.xml).
+
+| Propiedad | Valor |
+|---|---|
+| ID | `100150` |
+| Severidad | `10` |
+| Regla fuente | `60122` mediante `if_matched_sid` |
+| Configuración de frecuencia | `frequency="5"` |
+| Ventana temporal | `timeframe="60"` (segundos) |
+| Agrupación | `same_field: win.eventdata.targetUserName` |
+| ATT&CK | `T1110` — Brute Force |
+
+La regla fue incluida en `/var/ossec/etc/rules/local_rules.xml`. Su activación posterior demuestra que el motor la cargó y que el escenario positivo produjo una correlación. **No se ha verificado por separado** la independencia de los contadores entre cuentas distintas.
+
+### Instalación y verificación
+
+Agregar el contenido del XML **una sola vez** al archivo `/var/ossec/etc/rules/local_rules.xml`, conservando las reglas existentes. Antes de reiniciar:
+
+```bash
+sudo cp /var/ossec/etc/rules/local_rules.xml /var/ossec/etc/rules/local_rules.xml.bak
+sudo grep -R 'id="100150"' /var/ossec/etc/rules/
+sudo /var/ossec/bin/wazuh-analysisd -t
+sudo systemctl restart wazuh-manager
+sudo systemctl is-active wazuh-manager
+```
+
+**Nota:** la copia de seguridad debe realizarse **antes** de editar. El comando `grep` permite detectar posibles ID duplicados; la prueba de sintaxis debe completarse correctamente antes del reinicio. Si la regla ya existe, no añadirla otra vez.
+
+## Prueba positiva
+
+1. Crear la cuenta local de laboratorio si aún no existe:
+
+   ```powershell
+   $password = Read-Host "Contraseña de la cuenta de laboratorio" -AsSecureString
+   New-LocalUser -Name "WazuhLab006" -Password $password -Description "Usuario de pruebas para laboratorio Wazuh"
+   Get-LocalUser -Name "WazuhLab006"
+   ```
+
+2. Desde Windows PowerShell, en un entorno autorizado y aislado, generar cinco intentos con una contraseña **deliberadamente incorrecta** dentro de 60 segundos:
+
+   ```powershell
+   1..5 | ForEach-Object {
+       Write-Host "Intento fallido $_ de 5"
+       $cred = Get-Credential -UserName ".\WazuhLab006" -Message "Prueba de autenticacion fallida $_"
+       try {
+           Start-Process -FilePath "cmd.exe" -Credential $cred -ErrorAction Stop
+       }
+       catch {
+           Write-Host "Fallo de autenticacion: $($_.Exception.Message)"
+       }
+   }
+   ```
+
+3. Confirmar los eventos locales:
+
+   ```powershell
+   Get-WinEvent -FilterHashtable @{
+       LogName = 'Security'
+       Id = 4625
+       StartTime = (Get-Date).AddMinutes(-30)
+   } | Where-Object { $_.Message -match 'WazuhLab006' } |
+       Select-Object TimeCreated, Id |
+       Format-Table -AutoSize
+   ```
+
+4. Buscar en **Wazuh Dashboard → Threat Hunting → Events** con ventanas de tiempo que cubran las pruebas:
+
+   ```text
+   rule.id: 60122
+   ```
+
+   ```text
+   rule.id: 100150
+   ```
+
+## Resultados observados — 1 de diciembre de 2026
+
+**Validación inicial:** Windows produjo eventos 4625 de contraseña incorrecta (`Status: 0xC000006D`; `Substatus: 0xC000006A`; `Logon Type: 2`), y Wazuh generó una alerta integrada `60122` el **2026-12-01 18:46:12.893**, nivel 5.
+
+**Ronda de cinco intentos previa a la correlación:** cinco alertas adicionales de `60122` aparecieron aproximadamente entre **18:55:04.995** y **18:55:41.666**. El Dashboard mostró **seis alertas** `60122` acumuladas, incluyendo la prueba inicial.
+
+**Tras instalar la regla y repetir la ronda:**
+
+| Señal | Observación |
+|---|---|
+| Nuevas alertas integradas `60122` | Cuatro a las 19:05:50.075, 19:05:52.583, 19:05:54.000 y 19:05:55.295 |
+| Alertas totales `60122` visibles | Nueve, incluidas las cinco previas |
+| Alerta personalizada `100150` | **Una**, el **2026-12-01 19:05:55.302** |
+| Severidad personalizada | **10** |
+| Equipo | `Win11-SOC-LAB` |
+| Descripción | `LAB SOC - Posible fuerza bruta: multiples intentos fallidos para el mismo usuario en 60 segundos` |
+| Clasificación personalizada | **T1110 — Brute Force** |
+
+El quinto intento es coherente con la activación de la regla de correlación en lugar de producir otra alerta integrada individual en esa ronda. Esta interpretación se basa en los resultados visibles del Dashboard.
+
+### Evidencias visuales
+
+Las capturas originales de Windows y Wazuh se recopilaron durante la sesión. **Pendiente subir imágenes saneadas a `evidence/`** para mostrarlas aquí, sin introducir capturas ficticias.
+
+Se deben incorporar como mínimo:
+
+- `LAB-006-windows-4625.png` — consulta real de eventos 4625.
+- `LAB-006-wazuh-60122.png` — alertas de origen (regla 60122).
+- `LAB-006-wazuh-100150.png` — alerta personalizada con nivel 10.
+- `LAB-006-wazuh-mitre.png` — panel con MITRE T1110.
+
+## Interpretación SOC y limitaciones
+
+- La alerta **sugiere** fuerza bruta, pero también puede deberse a errores humanos, scripts con credenciales obsoletas o problemas de sincronización.
+- No se ha confirmado aún, examinando el evento JSON expandido, que todas las coincidencias tuvieran efectivamente el mismo `targetUserName`; aunque la condición está escrita en la regla, faltan pruebas positivas/negativas con **dos usuarios diferentes**.
+- La agrupación prevista es por nombre de usuario de destino. Sería deseable probar también separación por host, IP de origen y particularidades de las cuentas de dominio.
+- La cobertura depende de que Security 4625 se recoja, Wazuh evalúe el evento con 60122 y el Manager tenga la regla personalizada cargada.
+- El umbral 5/60 necesita ajustes según tasa normal de errores, exposición del sistema y bloqueos de cuenta.
+- Esta prueba no incluye bloqueo automático, Active Response, compromiso de credenciales ni evidencia de acceso exitoso.
+
+## Buenas prácticas y limpieza
+
+Usar solo la máquina de laboratorio. No almacenar contraseñas en archivos ni repositorios. Después de las pruebas, deshabilitar o eliminar la cuenta temporal si ya no es necesaria:
+
+```powershell
+Disable-LocalUser -Name "WazuhLab006"
+# O, cuando no se necesite:
+# Remove-LocalUser -Name "WazuhLab006"
+```
+
+**Limpieza no confirmada:** no se ha afirmado que la cuenta se haya eliminado o deshabilitado.
+
+## Posibles mejoras
+
+1. Prueba negativa: cuatro intentos en 60 segundos (sin regla 100150).
+2. Separación por cuentas: fallos repartidos entre dos usuarios (sin correlación cruzada).
+3. Revisión JSON: confirmar `data.win.eventdata.targetUserName` y la marca temporal exacta.
+4. Ajustes y medidas para reducir falsos positivos, documentación de los resultados.
