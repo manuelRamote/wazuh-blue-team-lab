@@ -30,7 +30,7 @@
   - LAB-003: introducir una modificación de registro fuera de Run/RunOnce, sin alerta 100122.
   - LAB-004: verificar recepción por Manager del evento de `curl.exe` usado como control negativo.
   - LAB-005: verificar recepción por Manager del evento `schtasks /Query` y ausencia de regla 100124.
-  - LAB-006: cuatro fallos en 60 s (**2026-12-01: validado; 4 eventos Windows 4625 + 4 alertas Wazuh 60122 + 0 alertas 100150 dentro del rango relativo comprobado; captura negativa pendiente de subir**); cinco fallos entre dos usuarios; cinco fallos fuera de ventana; comprobar `targetUserName` real.
+  - LAB-006: cuatro fallos en 60 s (**2026-12-01: validado; 4 eventos Windows 4625 + 4 alertas Wazuh 60122 + 0 alertas 100150 dentro del rango relativo comprobado; captura negativa subida y vinculada en el informe**); cinco fallos entre dos usuarios; cinco fallos fuera de ventana; comprobar `targetUserName` real.
   - **Criterio de aceptación:** resultados positivos y negativos trazables, con explicaciones de posibles falsos positivos y límites de cobertura.
 
 - [ ] **M04 — Publicar configuración reproducible y saneada.**
@@ -69,5 +69,7 @@
 | 2026-12-01 | M02: `Run` sin valores `WazuhLab003*` y `RunOnce` inexistente en HKCU consultado; tarea LAB-005 ausente; archivado `logall`/`logall_json` desactivado; cuenta LAB-006 retenida para M03 | Parcial: cerrar tras deshabilitar/eliminar la cuenta de pruebas |
 
 | 2026-12-01 | M03/LAB-006: 4 eventos 4625, 4 alertas 60122 y 0 alertas 100150 en la ventana revisada | Control negativo validado; falta subir la captura a `evidence/` |
+
+| 2026-12-01 | M03/LAB-006: evidencia de ausencia de regla 100150 para cuatro fallos, subida y enlazada | Completada para este control; resto de M03 pendiente |
 
 > **Siguiente paso:** M02 (verificar y documentar limpieza del laboratorio).
