@@ -7,12 +7,12 @@
 
 ## P0 — Evidencias y limpieza
 
-- [ ] **M01 — Completar evidencia visual LAB-006.**
+- [x] **M01 — Completar evidencia visual LAB-006.**
   - Subir a `evidence/`: `LAB-006-windows-4625.png`, `LAB-006-wazuh-60122.png`, `LAB-006-wazuh-100150.png`, `LAB-006-wazuh-mitre.png`.
   - Comprobar que son capturas reales, legibles, sin secretos ni identificadores innecesarios.
   - Añadir referencias Markdown a cada imagen en [LAB-006](test-cases/LAB-006-failed-logons.md) y verificar que GitHub las renderiza.
   - **Criterio de aceptación:** cuatro imágenes existentes en GitHub, enlaces correctos e informe LAB-006 renderizando las evidencias.
-  - **Estado:** archivos PNG preparados fuera del repositorio; subida pendiente.
+  - **Estado:** cuatro imágenes PNG incorporadas a `evidence/`, vinculadas desde LAB-006 y verificadas por rutas del repositorio. Revisión final de privacidad necesaria antes de publicar el repositorio.
 
 - [ ] **M02 — Verificar y documentar limpieza del laboratorio.**
   - LAB-003: eliminar valores Run/RunOnce de prueba y restaurar opciones temporales de archivado (`logall_json`) si procede.
@@ -63,6 +63,6 @@
 |---|---|---|
 | 2026-12-01 | Auditoría de reglas, procedimientos, enlaces y estructura de LAB-001 a LAB-006 | Completada |
 | 2026-12-01 | Crear plan de mejoras en GitHub | Completada |
-| 2026-12-01 | M01: capturas PNG preparadas para incorporación | Pendiente de subida al repositorio |
+| 2026-12-01 | M01: cuatro capturas en `evidence/` y enlaces visuales añadidos al informe LAB-006 | Completada (revisión final de privacidad pendiente de publicación) |
 
-> **Siguiente paso:** completar M01; después, M02 (limpieza del laboratorio).
+> **Siguiente paso:** M02 (verificar y documentar limpieza del laboratorio).
