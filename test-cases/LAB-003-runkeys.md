@@ -16,7 +16,7 @@ Identify changes to auto-start registry values associated with **MITRE ATT&CK T1
 
 ## Telemetry prerequisites
 
-Sysmon **Event ID 13** (`Registry value set`) must be collected. The original installation had **no custom filtering rules installed**, so Event ID 13 was initially not observed. A test Sysmon XML configuration was applied, retaining process creation events while adding filters for the registry values under `CurrentVersion\\Run\\` and `CurrentVersion\\RunOnce\\`.
+Sysmon **Event ID 13** (`Registry value set`) must be collected. The original installation had **no custom filtering rules installed**, so Event ID 13 was initially not observed. A test Sysmon XML configuration was applied, retaining process creation events while adding filters for the registry values under `CurrentVersion\Run\` and `CurrentVersion\RunOnce\`.
 
 An observed test event included these fields:
 
@@ -57,8 +57,8 @@ The rule depends on the native Wazuh `92300` persistence-registry detection and 
    ```
 3. In the **Windows lab VM**, run in PowerShell ISE:
    ```powershell
-   $runKey = 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run'
-   New-ItemProperty -Path $runKey -Name 'WazuhLab003Regex' -Value 'C:\\Windows\\System32\\notepad.exe' -PropertyType String -Force
+   $runKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
+   New-ItemProperty -Path $runKey -Name 'WazuhLab003Regex' -Value 'C:\Windows\System32\notepad.exe' -PropertyType String -Force
    ```
 4. Search the **Wazuh Dashboard → Threat Hunting → Events** for `agent.id: "001" AND rule.id: "100122"`. Use a time window covering the actual test.
 5. Check on the Manager using `jq`:
