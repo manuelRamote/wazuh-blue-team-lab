@@ -116,6 +116,14 @@ sudo systemctl is-active wazuh-manager
 
 El quinto intento es coherente con la activación de la regla de correlación en lugar de producir otra alerta integrada individual en esa ronda. Esta interpretación se basa en los resultados visibles del Dashboard.
 
+## Control negativo — cuatro fallos en menos de 60 segundos (verificación parcial)
+
+**Fecha:** 2026-12-01. Se ejecutaron cuatro intentos fallidos con `WazuhLab006` mediante `Start-Process -Credential`. En el endpoint se observaron **cuatro eventos Windows Security 4625** entre **19:31:44** y **19:31:47** (hora mostrada por Windows). Wazuh Threat Hunting, sin filtro de regla y en una ventana de 15 minutos, mostró **cuatro alertas 60122 nuevas** asociadas al agente `Win11-SOC-LAB`, a las **19:31:46.291**, **19:31:47.291**, **19:31:47.303** y **19:31:49.052** (hora del Dashboard). Los otros cinco resultados visibles en esa ventana corresponden a instantes anteriores y no forman parte de esta ronda.
+
+**Importante:** la captura aportada **no filtra por `rule.id: 100150`**, por lo que todavía **no demuestra ausencia de alerta de correlación**. No se clasifica la prueba negativa como superada hasta consultar la regla `100150` en la franja temporal de la ejecución y confirmar cero resultados. Tampoco se ha subido aún al repositorio una captura dedicada de este control.
+
+**Consulta pendiente:** Threat Hunting → Events → buscar `rule.id: 100150`, rango absoluto que cubra **2026-12-01 19:31–19:33**, agente `Win11-SOC-LAB`; comprobar cero resultados y documentar evidencia.
+
 ### Evidencias visuales
 
 Las siguientes imágenes corresponden a **capturas reales del laboratorio** (Windows 11 y Wazuh Dashboard) obtenidas durante la validación del **1 de diciembre de 2026**. Las evidencias son de pruebas controladas, no de un ataque real.
