@@ -18,8 +18,8 @@
   - LAB-003: verificar ausencia de valores Run/RunOnce de prueba en el perfil donde se crearon y mantener `logall`/`logall_json` desactivados.
   - LAB-005: confirmar eliminación de la tarea `WazuhLab005`.
   - LAB-006: deshabilitar o borrar la cuenta local `WazuhLab006` cuando ya no se utilice.
-  - **Comprobaciones 2026-12-01:** `Get-ScheduledTask -TaskName 'WazuhLab005'` no devolvió resultados; `Get-LocalUser` confirma `WazuhLab006` habilitado; en Ubuntu, `/var/ossec/etc/ossec.conf` tiene `logall=no` y `logall_json=no` (líneas 11–12). La consulta inicial de `HKCU` no mostró valores, pero debe verificarse de forma explícita con `GetValueNames()` en el perfil correcto.
-  - **Pendiente:** confirmar LAB-003 con consulta precisa y deshabilitar/eliminar `WazuhLab006` **después** de los tests de M03. Se conserva intencionadamente para esas pruebas; no borrar aún.
+  - **Comprobaciones 2026-12-01:** `Get-ScheduledTask -TaskName 'WazuhLab005'` no devolvió resultados; `Get-LocalUser` confirma `WazuhLab006` habilitado; en Ubuntu, `/var/ossec/etc/ossec.conf` tiene `logall=no` y `logall_json=no` (líneas 11–12). Una segunda consulta explícita de `HKCU` mediante `GetValueNames()` confirmó **sin valores `WazuhLab003*` en `Run`** y **`RunOnce` inexistente** para la cuenta consultada.
+  - **Pendiente:** deshabilitar/eliminar `WazuhLab006` **después** de los tests de M03. Se conserva intencionadamente para esas pruebas; no borrar aún. LAB-003 queda verificado para el perfil `HKCU` consultado, sin afirmar una auditoría de todos los perfiles.
   - **Criterio de aceptación:** comandos y resultados documentados; sin cambios persistentes de prueba innecesarios.
 
 ## P1 — Calidad técnica
@@ -66,6 +66,6 @@
 | 2026-12-01 | Auditoría de reglas, procedimientos, enlaces y estructura de LAB-001 a LAB-006 | Completada |
 | 2026-12-01 | Crear plan de mejoras en GitHub | Completada |
 | 2026-12-01 | M01: cuatro capturas en `evidence/` y enlaces visuales añadidos al informe LAB-006 | Completada (revisión final de privacidad pendiente de publicación) |
-| 2026-12-01 | M02: tarea LAB-005 ausente; `logall` y `logall_json` a `no`; cuenta LAB-006 activa y reservada para M03; Run/RunOnce pendiente de verificación explícita | Parcial, M02 sigue abierto |
+| 2026-12-01 | M02: `Run` sin valores `WazuhLab003*` y `RunOnce` inexistente en HKCU consultado; tarea LAB-005 ausente; archivado `logall`/`logall_json` desactivado; cuenta LAB-006 retenida para M03 | Parcial: cerrar tras deshabilitar/eliminar la cuenta de pruebas |
 
 > **Siguiente paso:** M02 (verificar y documentar limpieza del laboratorio).
