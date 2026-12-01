@@ -143,5 +143,6 @@ These are **authentic screenshots from Wazuh Dashboard**, captured during the fi
 
 - Both **Run** and **RunOnce** test modifications are verified end-to-end. Add negative-control testing (e.g. changes to unrelated registry paths) and broader edge cases before claiming production-ready coverage.
 - Registry auto-start entries are used legitimately by software. Production detections need tuning for signed software, trusted applications, user context, prevalence, and accompanying suspicious behavior.
-- **Restore `<logall_json>no</logall_json>`** in `/var/ossec/etc/ossec.conf` after troubleshooting, then restart Wazuh Manager to avoid unnecessary archive growth.
+- **Archiving state checked (2026-12-01):** `sudo grep -nE '<logall>|<logall_json>' /var/ossec/etc/ossec.conf` returned `<logall>no</logall>` and `<logall_json>no</logall_json>` (lines 11–12). No change is necessary for these settings. The check confirms configured values, not an independently observed service restart at the time of this check.
+- **Run/RunOnce cleanup check (2026-12-01):** the user's first `HKCU` PowerShell query did not show a matching test value; a more explicit enumeration via `GetValueNames()` under the account that created the values is still required. Do not claim removal until verified.
 - Avoid committing raw archived event JSON with lab-specific SIDs, usernames, process GUIDs, IP addresses, or passwords.
