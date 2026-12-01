@@ -1,0 +1,302 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="900" viewBox="0 0 1500 900" role="img" aria-labelledby="title desc">
+<title id="title">Wazuh Blue Team Lab — Architecture</title>
+<desc id="desc">VirtualBox host with Windows 11 LTSC Sysmon and Wazuh Agent, connected over Host-only TCP 1514 to a Wazuh Manager, Filebeat, Indexer and Dashboard on Ubuntu Server. The analyst accesses the dashboard over HTTPS TCP 443.</desc>
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a1225"/><stop offset="1" stop-color="#071b26"/></linearGradient>
+  <radialGradient id="g1" cx="0.16" cy="0.2" r="0.65"><stop offset="0" stop-color="#1d4ed8" stop-opacity=".22"/><stop offset="1" stop-color="#1d4ed8" stop-opacity="0"/></radialGradient>
+  <radialGradient id="g2" cx="0.85" cy="0.65" r="0.75"><stop offset="0" stop-color="#0d9488" stop-opacity=".20"/><stop offset="1" stop-color="#0d9488" stop-opacity="0"/></radialGradient>
+  <linearGradient id="win" x1="0" x2="1"><stop offset="0" stop-color="#122b4a"/><stop offset="1" stop-color="#10253e"/></linearGradient>
+  <linearGradient id="srv" x1="0" x2="1"><stop offset="0" stop-color="#122b35"/><stop offset="1" stop-color="#112934"/></linearGradient>
+  <filter id="sh" x="-20%" y="-35%" width="140%" height="180%"><feDropShadow dx="0" dy="11" stdDeviation="13" flood-color="#000617" flood-opacity=".35"/></filter>
+  <marker id="blueArrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="#60a5fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker>
+  <marker id="greenArrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="#6ee7b7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker>
+  <marker id="purpleArrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="#c4b5fd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker>
+</defs>
+<rect width="1500" height="900" fill="url(#bg)"/>
+<rect width="1500" height="900" fill="url(#g1)"/>
+<rect width="1500" height="900" fill="url(#g2)"/>
+<g opacity=".22" fill="#8ea3bd">
+<circle cx="45" cy="24" r="1"/>
+<circle cx="45" cy="61" r="1"/>
+<circle cx="45" cy="98" r="1"/>
+<circle cx="45" cy="135" r="1"/>
+<circle cx="45" cy="875" r="1"/>
+<circle cx="82" cy="24" r="1"/>
+<circle cx="82" cy="61" r="1"/>
+<circle cx="82" cy="98" r="1"/>
+<circle cx="82" cy="135" r="1"/>
+<circle cx="82" cy="875" r="1"/>
+<circle cx="119" cy="24" r="1"/>
+<circle cx="119" cy="61" r="1"/>
+<circle cx="119" cy="98" r="1"/>
+<circle cx="119" cy="135" r="1"/>
+<circle cx="119" cy="875" r="1"/>
+<circle cx="156" cy="24" r="1"/>
+<circle cx="156" cy="61" r="1"/>
+<circle cx="156" cy="98" r="1"/>
+<circle cx="156" cy="135" r="1"/>
+<circle cx="156" cy="875" r="1"/>
+<circle cx="193" cy="24" r="1"/>
+<circle cx="193" cy="61" r="1"/>
+<circle cx="193" cy="98" r="1"/>
+<circle cx="193" cy="135" r="1"/>
+<circle cx="193" cy="875" r="1"/>
+<circle cx="230" cy="24" r="1"/>
+<circle cx="230" cy="61" r="1"/>
+<circle cx="230" cy="98" r="1"/>
+<circle cx="230" cy="135" r="1"/>
+<circle cx="230" cy="875" r="1"/>
+<circle cx="267" cy="24" r="1"/>
+<circle cx="267" cy="61" r="1"/>
+<circle cx="267" cy="98" r="1"/>
+<circle cx="267" cy="135" r="1"/>
+<circle cx="267" cy="875" r="1"/>
+<circle cx="304" cy="24" r="1"/>
+<circle cx="304" cy="61" r="1"/>
+<circle cx="304" cy="98" r="1"/>
+<circle cx="304" cy="135" r="1"/>
+<circle cx="304" cy="875" r="1"/>
+<circle cx="341" cy="24" r="1"/>
+<circle cx="341" cy="61" r="1"/>
+<circle cx="341" cy="98" r="1"/>
+<circle cx="341" cy="135" r="1"/>
+<circle cx="341" cy="875" r="1"/>
+<circle cx="378" cy="24" r="1"/>
+<circle cx="378" cy="61" r="1"/>
+<circle cx="378" cy="98" r="1"/>
+<circle cx="378" cy="135" r="1"/>
+<circle cx="378" cy="875" r="1"/>
+<circle cx="415" cy="24" r="1"/>
+<circle cx="415" cy="61" r="1"/>
+<circle cx="415" cy="98" r="1"/>
+<circle cx="415" cy="135" r="1"/>
+<circle cx="415" cy="875" r="1"/>
+<circle cx="452" cy="24" r="1"/>
+<circle cx="452" cy="61" r="1"/>
+<circle cx="452" cy="98" r="1"/>
+<circle cx="452" cy="135" r="1"/>
+<circle cx="452" cy="875" r="1"/>
+<circle cx="489" cy="24" r="1"/>
+<circle cx="489" cy="61" r="1"/>
+<circle cx="489" cy="98" r="1"/>
+<circle cx="489" cy="135" r="1"/>
+<circle cx="489" cy="875" r="1"/>
+<circle cx="526" cy="24" r="1"/>
+<circle cx="526" cy="61" r="1"/>
+<circle cx="526" cy="98" r="1"/>
+<circle cx="526" cy="135" r="1"/>
+<circle cx="526" cy="875" r="1"/>
+<circle cx="563" cy="24" r="1"/>
+<circle cx="563" cy="61" r="1"/>
+<circle cx="563" cy="98" r="1"/>
+<circle cx="563" cy="135" r="1"/>
+<circle cx="563" cy="875" r="1"/>
+<circle cx="600" cy="24" r="1"/>
+<circle cx="600" cy="61" r="1"/>
+<circle cx="600" cy="98" r="1"/>
+<circle cx="600" cy="135" r="1"/>
+<circle cx="600" cy="875" r="1"/>
+<circle cx="637" cy="24" r="1"/>
+<circle cx="637" cy="61" r="1"/>
+<circle cx="637" cy="98" r="1"/>
+<circle cx="637" cy="135" r="1"/>
+<circle cx="637" cy="875" r="1"/>
+<circle cx="674" cy="24" r="1"/>
+<circle cx="674" cy="61" r="1"/>
+<circle cx="674" cy="98" r="1"/>
+<circle cx="674" cy="135" r="1"/>
+<circle cx="674" cy="875" r="1"/>
+<circle cx="711" cy="24" r="1"/>
+<circle cx="711" cy="61" r="1"/>
+<circle cx="711" cy="98" r="1"/>
+<circle cx="711" cy="135" r="1"/>
+<circle cx="711" cy="875" r="1"/>
+<circle cx="748" cy="24" r="1"/>
+<circle cx="748" cy="61" r="1"/>
+<circle cx="748" cy="98" r="1"/>
+<circle cx="748" cy="135" r="1"/>
+<circle cx="748" cy="875" r="1"/>
+<circle cx="785" cy="24" r="1"/>
+<circle cx="785" cy="61" r="1"/>
+<circle cx="785" cy="98" r="1"/>
+<circle cx="785" cy="135" r="1"/>
+<circle cx="785" cy="875" r="1"/>
+<circle cx="822" cy="24" r="1"/>
+<circle cx="822" cy="61" r="1"/>
+<circle cx="822" cy="98" r="1"/>
+<circle cx="822" cy="135" r="1"/>
+<circle cx="822" cy="875" r="1"/>
+<circle cx="859" cy="24" r="1"/>
+<circle cx="859" cy="61" r="1"/>
+<circle cx="859" cy="98" r="1"/>
+<circle cx="859" cy="135" r="1"/>
+<circle cx="859" cy="875" r="1"/>
+<circle cx="896" cy="24" r="1"/>
+<circle cx="896" cy="61" r="1"/>
+<circle cx="896" cy="98" r="1"/>
+<circle cx="896" cy="135" r="1"/>
+<circle cx="896" cy="875" r="1"/>
+<circle cx="933" cy="24" r="1"/>
+<circle cx="933" cy="61" r="1"/>
+<circle cx="933" cy="98" r="1"/>
+<circle cx="933" cy="135" r="1"/>
+<circle cx="933" cy="875" r="1"/>
+<circle cx="970" cy="24" r="1"/>
+<circle cx="970" cy="61" r="1"/>
+<circle cx="970" cy="98" r="1"/>
+<circle cx="970" cy="135" r="1"/>
+<circle cx="970" cy="875" r="1"/>
+<circle cx="1007" cy="24" r="1"/>
+<circle cx="1007" cy="61" r="1"/>
+<circle cx="1007" cy="98" r="1"/>
+<circle cx="1007" cy="135" r="1"/>
+<circle cx="1007" cy="875" r="1"/>
+<circle cx="1044" cy="24" r="1"/>
+<circle cx="1044" cy="61" r="1"/>
+<circle cx="1044" cy="98" r="1"/>
+<circle cx="1044" cy="135" r="1"/>
+<circle cx="1044" cy="875" r="1"/>
+<circle cx="1081" cy="24" r="1"/>
+<circle cx="1081" cy="61" r="1"/>
+<circle cx="1081" cy="98" r="1"/>
+<circle cx="1081" cy="135" r="1"/>
+<circle cx="1081" cy="875" r="1"/>
+<circle cx="1118" cy="24" r="1"/>
+<circle cx="1118" cy="61" r="1"/>
+<circle cx="1118" cy="98" r="1"/>
+<circle cx="1118" cy="135" r="1"/>
+<circle cx="1118" cy="875" r="1"/>
+<circle cx="1155" cy="24" r="1"/>
+<circle cx="1155" cy="61" r="1"/>
+<circle cx="1155" cy="98" r="1"/>
+<circle cx="1155" cy="135" r="1"/>
+<circle cx="1155" cy="875" r="1"/>
+<circle cx="1192" cy="24" r="1"/>
+<circle cx="1192" cy="61" r="1"/>
+<circle cx="1192" cy="98" r="1"/>
+<circle cx="1192" cy="135" r="1"/>
+<circle cx="1192" cy="875" r="1"/>
+<circle cx="1229" cy="24" r="1"/>
+<circle cx="1229" cy="61" r="1"/>
+<circle cx="1229" cy="98" r="1"/>
+<circle cx="1229" cy="135" r="1"/>
+<circle cx="1229" cy="875" r="1"/>
+<circle cx="1266" cy="24" r="1"/>
+<circle cx="1266" cy="61" r="1"/>
+<circle cx="1266" cy="98" r="1"/>
+<circle cx="1266" cy="135" r="1"/>
+<circle cx="1266" cy="875" r="1"/>
+<circle cx="1303" cy="24" r="1"/>
+<circle cx="1303" cy="61" r="1"/>
+<circle cx="1303" cy="98" r="1"/>
+<circle cx="1303" cy="135" r="1"/>
+<circle cx="1303" cy="875" r="1"/>
+<circle cx="1340" cy="24" r="1"/>
+<circle cx="1340" cy="61" r="1"/>
+<circle cx="1340" cy="98" r="1"/>
+<circle cx="1340" cy="135" r="1"/>
+<circle cx="1340" cy="875" r="1"/>
+<circle cx="1377" cy="24" r="1"/>
+<circle cx="1377" cy="61" r="1"/>
+<circle cx="1377" cy="98" r="1"/>
+<circle cx="1377" cy="135" r="1"/>
+<circle cx="1377" cy="875" r="1"/>
+<circle cx="1414" cy="24" r="1"/>
+<circle cx="1414" cy="61" r="1"/>
+<circle cx="1414" cy="98" r="1"/>
+<circle cx="1414" cy="135" r="1"/>
+<circle cx="1414" cy="875" r="1"/>
+<circle cx="1451" cy="24" r="1"/>
+<circle cx="1451" cy="61" r="1"/>
+<circle cx="1451" cy="98" r="1"/>
+<circle cx="1451" cy="135" r="1"/>
+<circle cx="1451" cy="875" r="1"/>
+<circle cx="1488" cy="24" r="1"/>
+<circle cx="1488" cy="61" r="1"/>
+<circle cx="1488" cy="98" r="1"/>
+<circle cx="1488" cy="135" r="1"/>
+<circle cx="1488" cy="875" r="1"/>
+</g>
+<!-- Header -->
+<rect x="64" y="57" width="66" height="66" rx="19" fill="#1d3760" stroke="#3b82f6" stroke-width="1.7"/>
+<g transform="translate(83 74)" fill="none" stroke="#bfdbfe" stroke-width="3.6" stroke-linejoin="round"><path d="M14 0L28 6V20Q27 30 14 35Q1 30 0 20V6Z"/><path d="M9 17L13 22L21 12" stroke-linecap="round"/></g>
+<text x="151" y="92" fill="#f8fafc" font-family="Arial,DejaVu Sans,sans-serif" font-size="42" font-weight="800">Wazuh Blue Team Lab</text>
+<text x="153" y="131" fill="#a8bdd5" font-family="Arial,DejaVu Sans,sans-serif" font-size="22">Infrastructure architecture · Endpoint telemetry → Security analysis</text>
+<rect x="1151" y="65" width="283" height="46" rx="23" fill="#142a40" stroke="#43637d" stroke-width="1.4"/>
+<circle cx="1182" cy="88" r="8" fill="#34d399"/>
+<text x="1202" y="96" fill="#d9f5ee" font-family="Arial,DejaVu Sans,sans-serif" font-size="19" font-weight="600">VIRTUALBOX LAB</text>
+<path d="M65 166 H1435" stroke="#2c4155" stroke-width="1.5"/>
+
+<!-- VM panels -->
+<rect x="64" y="200" width="500" height="514" rx="28" fill="url(#win)" stroke="#2e6fac" stroke-width="2" filter="url(#sh)"/>
+<rect x="650" y="200" width="786" height="514" rx="28" fill="url(#srv)" stroke="#24776f" stroke-width="2" filter="url(#sh)"/>
+<!-- Windows title -->
+<rect x="94" y="231" width="66" height="66" rx="17" fill="#1d4778"/>
+<g fill="#dbeafe"><path d="M108 247L124 244V261H108Z"/><path d="M128 243L146 240V261H128Z"/><path d="M108 265H124V282L108 279Z"/><path d="M128 265H146V286L128 283Z"/></g>
+<text x="181" y="259" fill="#f8fbff" font-family="Arial,DejaVu Sans,sans-serif" font-size="29" font-weight="700">Windows 11 LTSC</text>
+<text x="182" y="290" fill="#a8c9ec" font-family="Arial,DejaVu Sans,sans-serif" font-size="19">Monitored endpoint · Wazuh agent 001</text>
+<path d="M94 318 H533" stroke="#315b82" stroke-width="1.2"/>
+<!-- Ubuntu title -->
+<rect x="681" y="231" width="66" height="66" rx="17" fill="#205c59"/>
+<g fill="none" stroke="#d5faf0" stroke-width="3.3" stroke-linecap="round"><rect x="697" y="245" width="35" height="25" rx="4"/><path d="M705 256H724M705 264H717M706 277H722"/></g>
+<text x="767" y="259" fill="#f8fbff" font-family="Arial,DejaVu Sans,sans-serif" font-size="29" font-weight="700">Ubuntu Server · Wazuh</text>
+<text x="768" y="290" fill="#98d6ca" font-family="Arial,DejaVu Sans,sans-serif" font-size="19">All-in-one SOC platform · Wazuh 4.14.10</text>
+<path d="M681 318 H1404" stroke="#29545d" stroke-width="1.2"/>
+
+<!-- Edges drawn behind nodes -->
+<path d="M314 473 V524" fill="none" stroke="#60a5fa" stroke-width="3.2" marker-end="url(#blueArrow)"/>
+<path d="M529 591 H603 Q618 591 618 575 V426 Q618 411 633 411 H679" fill="none" stroke="#60a5fa" stroke-width="3.2" marker-end="url(#blueArrow)"/>
+<path d="M1027 410 H1060" fill="none" stroke="#6ee7b7" stroke-width="3.1" marker-end="url(#greenArrow)"/>
+<path d="M1233 477 V524" fill="none" stroke="#6ee7b7" stroke-width="3.1" marker-end="url(#greenArrow)"/>
+<path d="M1063 594 H1029" fill="none" stroke="#6ee7b7" stroke-width="3.1" marker-end="url(#greenArrow)"/>
+<rect x="570" y="458" width="63" height="95" rx="15" fill="#11243c" stroke="#3a6794" stroke-width="1.2"/>
+<text x="601" y="481" text-anchor="middle" fill="#cfe2ff" font-size="14" font-weight="700" font-family="Arial,DejaVu Sans,sans-serif">HOST</text>
+<text x="601" y="500" text-anchor="middle" fill="#cfe2ff" font-size="14" font-weight="700" font-family="Arial,DejaVu Sans,sans-serif">ONLY</text>
+<text x="601" y="526" text-anchor="middle" fill="#8abff5" font-size="13" font-family="Arial,DejaVu Sans,sans-serif">1514</text>
+
+<rect x="94" y="346" width="437" height="127" rx="17" fill="#101b2c" stroke="#60a5fa" stroke-opacity=".61" stroke-width="1.6"/>
+<rect x="111" y="368" width="58" height="58" rx="14" fill="#60a5fa" fill-opacity=".16" stroke="#60a5fa" stroke-opacity=".55"/>
+<path d="M121 397h9l5 -12l9 23l7 -12h8" fill="none" stroke="#60a5fa" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="184" y="401" fill="#f1f5f9" font-family="Arial,DejaVu Sans,sans-serif" font-size="27" font-weight="700">Sysmon</text>
+<text x="184" y="433" fill="#b2c2d5" font-family="Arial,DejaVu Sans,sans-serif" font-size="18">Windows event telemetry</text>
+<text x="113" y="461" fill="#60a5fa" font-family="Arial,DejaVu Sans,sans-serif" font-size="14" font-weight="700" letter-spacing="1.1">EVENT ID 1 VERIFIED</text>
+<rect x="94" y="526" width="437" height="127" rx="17" fill="#101b2c" stroke="#60a5fa" stroke-opacity=".61" stroke-width="1.6"/>
+<rect x="111" y="548" width="58" height="58" rx="14" fill="#60a5fa" fill-opacity=".16" stroke="#60a5fa" stroke-opacity=".55"/>
+<path d="M140 558l17 6v14q-1 13-17 19q-16-6-17-19v-14z" fill="none" stroke="#60a5fa" stroke-width="3" stroke-linejoin="round"/><path d="M131 577l7 7l12-15" fill="none" stroke="#60a5fa" stroke-width="3" stroke-linecap="round"/>
+<text x="184" y="581" fill="#f1f5f9" font-family="Arial,DejaVu Sans,sans-serif" font-size="27" font-weight="700">Wazuh Agent</text>
+<text x="184" y="613" fill="#b2c2d5" font-family="Arial,DejaVu Sans,sans-serif" font-size="18">Endpoint collection</text>
+<text x="113" y="641" fill="#60a5fa" font-family="Arial,DejaVu Sans,sans-serif" font-size="14" font-weight="700" letter-spacing="1.1">AGENT 4.14.10</text>
+<rect x="681" y="346" width="346" height="127" rx="17" fill="#101b2c" stroke="#6ee7b7" stroke-opacity=".61" stroke-width="1.6"/>
+<rect x="698" y="368" width="58" height="58" rx="14" fill="#6ee7b7" fill-opacity=".16" stroke="#6ee7b7" stroke-opacity=".55"/>
+<g fill="none" stroke="#6ee7b7" stroke-width="2.8"><path d="M727 382L709 412H745Z"/><circle cx="727" cy="382" r="5" fill="#6ee7b7"/><circle cx="709" cy="412" r="5" fill="#6ee7b7"/><circle cx="745" cy="412" r="5" fill="#6ee7b7"/></g>
+<text x="771" y="401" fill="#f1f5f9" font-family="Arial,DejaVu Sans,sans-serif" font-size="27" font-weight="700">Manager</text>
+<text x="771" y="433" fill="#b2c2d5" font-family="Arial,DejaVu Sans,sans-serif" font-size="18">Detection &amp; rules</text>
+<text x="700" y="461" fill="#6ee7b7" font-family="Arial,DejaVu Sans,sans-serif" font-size="14" font-weight="700" letter-spacing="1.1">WAZUH 4.14.10</text>
+<rect x="1063" y="346" width="341" height="127" rx="17" fill="#101b2c" stroke="#6ee7b7" stroke-opacity=".61" stroke-width="1.6"/>
+<rect x="1080" y="368" width="58" height="58" rx="14" fill="#6ee7b7" fill-opacity=".16" stroke="#6ee7b7" stroke-opacity=".55"/>
+<g fill="none" stroke="#6ee7b7" stroke-width="3" stroke-linecap="round"><path d="M1090 387H1121M1090 397H1118M1090 407H1121"/><path d="M1117 380l12 17l-12 17"/></g>
+<text x="1153" y="401" fill="#f1f5f9" font-family="Arial,DejaVu Sans,sans-serif" font-size="27" font-weight="700">Filebeat</text>
+<text x="1153" y="433" fill="#b2c2d5" font-family="Arial,DejaVu Sans,sans-serif" font-size="18">Forwards alerts</text>
+<text x="1082" y="461" fill="#6ee7b7" font-family="Arial,DejaVu Sans,sans-serif" font-size="14" font-weight="700" letter-spacing="1.1">VERSION 7.10.2</text>
+<rect x="1063" y="527" width="341" height="127" rx="17" fill="#101b2c" stroke="#fbbf24" stroke-opacity=".61" stroke-width="1.6"/>
+<rect x="1080" y="549" width="58" height="58" rx="14" fill="#fbbf24" fill-opacity=".16" stroke="#fbbf24" stroke-opacity=".55"/>
+<g fill="none" stroke="#fbbf24" stroke-width="3"><ellipse cx="1109" cy="564" rx="17" ry="8"/><path d="M1092 564v25c0 11 34 11 34 0v-25M1092 578c0 11 34 11 34 0"/></g>
+<text x="1153" y="582" fill="#f1f5f9" font-family="Arial,DejaVu Sans,sans-serif" font-size="27" font-weight="700">Indexer</text>
+<text x="1153" y="614" fill="#b2c2d5" font-family="Arial,DejaVu Sans,sans-serif" font-size="18">Stores security events</text>
+<text x="1082" y="642" fill="#fbbf24" font-family="Arial,DejaVu Sans,sans-serif" font-size="14" font-weight="700" letter-spacing="1.1">WAZUH 4.14.10</text>
+<rect x="681" y="527" width="346" height="127" rx="17" fill="#101b2c" stroke="#c4b5fd" stroke-opacity=".61" stroke-width="1.6"/>
+<rect x="698" y="549" width="58" height="58" rx="14" fill="#c4b5fd" fill-opacity=".16" stroke="#c4b5fd" stroke-opacity=".55"/>
+<g fill="none" stroke="#c4b5fd" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="707" y="558" width="40" height="40" rx="5"/><path d="M714 587l10-12l9 5l8-13"/></g>
+<text x="771" y="582" fill="#f1f5f9" font-family="Arial,DejaVu Sans,sans-serif" font-size="27" font-weight="700">Dashboard</text>
+<text x="771" y="614" fill="#b2c2d5" font-family="Arial,DejaVu Sans,sans-serif" font-size="18">Threat Hunting UI</text>
+<text x="700" y="642" fill="#c4b5fd" font-family="Arial,DejaVu Sans,sans-serif" font-size="14" font-weight="700" letter-spacing="1.1">WAZUH 4.14.10</text>
+<!-- Foot row -->
+<rect x="64" y="752" width="1372" height="111" rx="23" fill="#101c2d" stroke="#263e57" stroke-width="1.8"/>
+<circle cx="108" cy="807" r="24" fill="#1b3656" stroke="#4b77a5" stroke-width="1.2"/>
+<g fill="none" stroke="#bfdbfe" stroke-width="2.6" stroke-linejoin="round"><rect x="94" y="795" width="28" height="20" rx="3"/><path d="M101 820h14M108 815v5"/></g>
+<text x="150" y="794" fill="#f8fafc" font-family="Arial,DejaVu Sans,sans-serif" font-size="23" font-weight="700">Analyst access</text>
+<text x="150" y="824" fill="#adc1d4" font-family="Arial,DejaVu Sans,sans-serif" font-size="18">Browser → Dashboard · HTTPS / TCP 443</text>
+<rect x="695" y="771" width="1.3" height="71" fill="#324c65"/>
+<text x="732" y="795" fill="#f8fafc" font-family="Arial,DejaVu Sans,sans-serif" font-size="22" font-weight="700">Event pipeline</text>
+<text x="732" y="825" fill="#a9c5d7" font-family="Arial,DejaVu Sans,sans-serif" font-size="18">Sysmon → Agent → Manager → Filebeat → Indexer → Dashboard</text>
+</svg>
