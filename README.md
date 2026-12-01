@@ -4,6 +4,8 @@ A hands-on SOC and detection engineering lab built with **Wazuh, Windows 11, and
 
 > **Project status:** Infrastructure deployed, Windows agent enrolled, and Sysmon telemetry flowing. Six validated detection scenarios are documented, including failed-logon correlation (LAB-006); additional tuning and negative controls are in progress.
 
+**[Improvement roadmap / Plan de mejora](ROADMAP.md)** — prioritized tasks, acceptance criteria and current progress.
+
 ## Lab architecture
 
 [![Wazuh Blue Team Lab — Architecture](architecture/wazuh-blue-team-architecture.svg)](architecture/wazuh-blue-team-architecture.svg)
