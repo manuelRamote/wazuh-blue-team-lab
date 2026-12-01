@@ -26,7 +26,8 @@ The two virtual machines run on **Oracle VirtualBox** and communicate through a 
 - [x] Local `whoami.exe` process creation confirmed in Sysmon.
 - [x] Custom `whoami.exe` detection tested end-to-end (LAB-001, rule `100120`, level 5).
 - [x] LAB-002: PowerShell `-EncodedCommand` detection validated (rule `100121`, level 7, MITRE T1059.001).
-- [ ] Additional process and persistence detection use cases.
+- [x] LAB-003: Registry Run key modification detected with Sysmon Event ID 13 (rule `100122`, level 8).
+- [ ] Expand coverage to RunOnce and add negative-control tests.
 - [x] Investigation write-ups and screenshot evidence for LAB-001 and LAB-002.
 - [ ] Detection tuning and broader coverage.
 
@@ -45,7 +46,7 @@ Wazuh also shows alerts originating from the Windows agent and Sysmon channel. *
 ```text
 wazuh-blue-team-lab/
 ├── README.md
-├── detections/      # XML detection rules (LAB-001 and LAB-002)
+├── detections/      # XML detection rules (LAB-001–LAB-003)
 ├── test-cases/      # Reproducible procedures and investigation notes
 └── evidence/        # Sanitized screenshots and event details
 ```
@@ -71,7 +72,10 @@ This is a **defensive, isolated lab**. Do not commit credentials, private keys, 
 
 **LAB-002 — PowerShell EncodedCommand:** [Detection rule](detections/LAB-002-powershell.xml) · [Test case and investigation notes](test-cases/LAB-002-powershell.md). Validated end-to-end on 2026-11-27 (rule `100121`, alert level 7, MITRE ATT&CK `T1059.001`).
 
-**Next milestone:** LAB-003 — detect changes to Windows Run/RunOnce autostart registry values using Sysmon Event ID 13 and MITRE ATT&CK T1547.001. Validate telemetry before marking the rule as complete.
+
+**LAB-003 — Windows Run-key persistence:** [Detection rule](detections/LAB-003-runkeys.xml) · [Test case and investigation notes](test-cases/LAB-003-runkeys.md). Verified with Windows Run value `WazuhLab003Regex` on 2026-12-01 (rule `100122`, level 8, MITRE ATT&CK `T1547.001`). RunOnce remains to be tested.
+
+**Next milestone:** LAB-003 Run-key modification is validated; RunOnce and negative control tests are still pending. Expand detection tuning and coverage.
 
 ---
 *Work in progress — portfolio project focused on SOC analysis, threat hunting, and detection engineering.*

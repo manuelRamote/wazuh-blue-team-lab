@@ -1,0 +1,15 @@
+<!-- LAB-003: Monitor Windows Run/RunOnce autostart registry changes.
+     Validated with Sysmon Event ID 13 via Wazuh 4.14.10 on 2026-12-01.
+     Install as /var/ossec/etc/rules/lab003_runkeys.xml.
+     Rule 92300 is the validated parent in this lab. -->
+<group name="windows,sysmon,lab_detection,">
+  <rule id="100122" level="8">
+    <if_sid>92300</if_sid>
+    <field name="win.eventdata.targetObject" type="pcre2">(?i)\\+CurrentVersion\\+Run(?:Once)?\\+[^\\]+$</field>
+    <description>LAB-003 - Modificacion de clave Run/RunOnce por $(win.eventdata.image)</description>
+    <mitre>
+      <id>T1547.001</id>
+    </mitre>
+    <group>lab_persistence,</group>
+  </rule>
+</group>
