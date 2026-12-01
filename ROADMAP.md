@@ -15,9 +15,11 @@
   - **Estado:** cuatro imágenes PNG incorporadas a `evidence/`, vinculadas desde LAB-006 y verificadas por rutas del repositorio. Revisión final de privacidad necesaria antes de publicar el repositorio.
 
 - [ ] **M02 — Verificar y documentar limpieza del laboratorio.**
-  - LAB-003: eliminar valores Run/RunOnce de prueba y restaurar opciones temporales de archivado (`logall_json`) si procede.
+  - LAB-003: verificar ausencia de valores Run/RunOnce de prueba en el perfil donde se crearon y mantener `logall`/`logall_json` desactivados.
   - LAB-005: confirmar eliminación de la tarea `WazuhLab005`.
   - LAB-006: deshabilitar o borrar la cuenta local `WazuhLab006` cuando ya no se utilice.
+  - **Comprobaciones 2026-12-01:** `Get-ScheduledTask -TaskName 'WazuhLab005'` no devolvió resultados; `Get-LocalUser` confirma `WazuhLab006` habilitado; en Ubuntu, `/var/ossec/etc/ossec.conf` tiene `logall=no` y `logall_json=no` (líneas 11–12). La consulta inicial de `HKCU` no mostró valores, pero debe verificarse de forma explícita con `GetValueNames()` en el perfil correcto.
+  - **Pendiente:** confirmar LAB-003 con consulta precisa y deshabilitar/eliminar `WazuhLab006` **después** de los tests de M03. Se conserva intencionadamente para esas pruebas; no borrar aún.
   - **Criterio de aceptación:** comandos y resultados documentados; sin cambios persistentes de prueba innecesarios.
 
 ## P1 — Calidad técnica
@@ -64,5 +66,6 @@
 | 2026-12-01 | Auditoría de reglas, procedimientos, enlaces y estructura de LAB-001 a LAB-006 | Completada |
 | 2026-12-01 | Crear plan de mejoras en GitHub | Completada |
 | 2026-12-01 | M01: cuatro capturas en `evidence/` y enlaces visuales añadidos al informe LAB-006 | Completada (revisión final de privacidad pendiente de publicación) |
+| 2026-12-01 | M02: tarea LAB-005 ausente; `logall` y `logall_json` a `no`; cuenta LAB-006 activa y reservada para M03; Run/RunOnce pendiente de verificación explícita | Parcial, M02 sigue abierto |
 
 > **Siguiente paso:** M02 (verificar y documentar limpieza del laboratorio).
