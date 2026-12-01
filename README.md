@@ -35,7 +35,8 @@ The two virtual machines run on **Oracle VirtualBox** and communicate through a 
 - [x] LAB-004: Sysmon Event ID 3 PowerShell connection detected (rule `100123`, level 6); curl.exe negative control observed in Sysmon.
 - [x] LAB-005: Scheduled task creation command detected (Sysmon Event ID 1, rule `100124`, level 8); `/Query` negative control recorded by Sysmon.
 - [x] LAB-006: Windows Security 4625 authentication failures correlated by custom Wazuh rule `100150` (level 10, MITRE T1110); positive test validated on 2026-12-01.
-- [ ] LAB-006: Add sanitized screenshots and independent negative/cross-user tests.
+- [x] LAB-006: Four original lab screenshots uploaded to `evidence/` and embedded in the case report.
+- [ ] LAB-006: Independent negative/cross-user correlation tests.
 - [ ] Detection tuning and broader coverage.
 
 ## Initial telemetry validation
@@ -86,9 +87,9 @@ This is a **defensive, isolated lab**. Do not commit credentials, private keys, 
 
 **LAB-005 — Scheduled Task Creation:** [Detection rule](detections/LAB-005-scheduled-tasks.xml) · [Test case and visual evidence](test-cases/LAB-005-scheduled-tasks.md). Sysmon Event ID `1`, rule `100124`, severity `8`, ATT&CK `T1053.005`. A `schtasks.exe /Create` alert was confirmed in Wazuh Dashboard. A `/Query` test was observed in Sysmon and produced no matching `100124` alert; Manager-side ingestion for that negative event has not been independently confirmed. Task cleanup remains pending confirmation.
 
-**LAB-006 — Failed Logon Correlation / Possible Brute Force:** [Custom rule XML](detections/LAB-006-failed-logon-correlation.xml) · [Test case, findings and limitations](test-cases/LAB-006-failed-logons.md). Windows Security Event ID `4625`, Wazuh base rule `60122` (level 5), custom correlation rule `100150` (level 10, ATT&CK `T1110`), five simulated failures within 60 seconds. Positive correlation observed on 2026-12-01 at 19:05:55; sanitized screenshots and cross-user negative controls remain pending.
+**LAB-006 — Failed Logon Correlation / Possible Brute Force:** [Custom rule XML](detections/LAB-006-failed-logon-correlation.xml) · [Test case, findings and limitations](test-cases/LAB-006-failed-logons.md). Windows Security Event ID `4625`, Wazuh base rule `60122` (level 5), custom correlation rule `100150` (level 10, ATT&CK `T1110`), five simulated failures within 60 seconds. Positive correlation observed on 2026-12-01 at 19:05:55; four screenshot evidences linked in the report; cross-user negative controls remain pending.
 
-**Next milestone:** Add real LAB-006 screenshot evidence, confirm LAB-005 task cleanup, and test negative controls and correlation separation.
+**Next milestone:** Verify LAB-003/005/006 test-artifact cleanup, then complete negative controls and correlation separation.
 
 ---
 *Work in progress — portfolio project focused on SOC analysis, threat hunting, and detection engineering.*
