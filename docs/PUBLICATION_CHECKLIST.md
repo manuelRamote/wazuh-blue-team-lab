@@ -14,7 +14,7 @@ This repository is a **defensive, authorized training lab**, not a production de
 - [x] **Commit author email review:** all 139 commits visible through GitHub API use the `users.noreply.github.com` author email domain, with one author identity.
 - [x] **Historical image provenance clarified by the owner (2026-12-02):** the two LAB-001 screenshots were supplied as prepared evidence and then renamed by the owner; they are not newly discovered third-party or unrelated files. The initial committed versions did not render during review (one appears damaged), so those particular binary versions cannot be visually certified. **A fresh repository is not required solely because those images were renamed.** The owner may publish this existing repository after reviewing the remaining visibility considerations; no guarantee of a complete historical secret audit is implied.
 - [x] Added and independently verified a descriptive **About** summary and eight topics (`blue-team`, `cybersecurity-lab`, `detection-engineering`, `mitre-attack`, `soc`, `sysmon`, `wazuh`, `windows-security`) through the GitHub repository metadata API on 2026-12-02.
-- [ ] Choose whether to add a code **license**. Publishing as public does *not* automatically grant a license to reuse code; a license is optional.
+- [x] [MIT license](../LICENSE) added 2026-12-02 with copyright `2026 manuelRamote`, using the public GitHub handle instead of publishing an additional full name.
 - [ ] Confirm the repository owner is comfortable disclosing lab-specific hostnames and private `192.168.56.x` addresses.
 - [ ] Change visibility to **public** in GitHub settings, then confirm the repository can be viewed while signed out.
 
@@ -41,7 +41,7 @@ If a credential was ever committed, **rotate/revoke it before publication**, and
 
 **Topics:** `wazuh`, `blue-team`, `soc`, `detection-engineering`, `sysmon`, `windows-security`, `mitre-attack`, `cybersecurity-lab`.
 
-**License:** decide intentionally. For a code reuse-friendly educational repo, MIT is a common option. If the goal is solely to showcase work and not grant rights to reuse, leaving it unlicensed is possible; GitHub can still display it publicly. This is the author's decision.
+**License chosen:** [MIT License](../LICENSE). The license grants broad reuse rights to the code and accompanying documentation with the required attribution and disclaimer; third-party product branding and assets remain subject to their own rights.
 
 ## Publish from GitHub
 
