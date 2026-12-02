@@ -16,7 +16,7 @@ No Wazuh installation, credentials, Windows machine or pip packages are needed.
 
 The same command is configured in [.github/workflows/validate-detections.yml](../.github/workflows/validate-detections.yml), triggered for changes to rules, tests, configuration, architecture, documentation and evidence, and available through **Actions → Validate Wazuh lab rule contracts → Run workflow**.
 
-**CI verification (2026-12-02):** [GitHub Actions run 46932963517](https://github.com/manuelRamote/wazuh-blue-team-lab/actions/runs/46932963517) completed with **`success`**, including the `Run synthetic contract tests` job step. This confirms Python automated checks executed successfully on GitHub Actions; it does **not** confirm Wazuh native rule-engine replay.
+**Latest manually verified CI snapshot (2026-12-02):** [GitHub Actions run 46946295513](https://github.com/manuelRamote/wazuh-blue-team-lab/actions/runs/46946295513), triggered via `workflow_dispatch`, finished with **`success`** on `main` at commit `b4e29647ae7b285de7cd3f1662dd3a293c65bf68`, which was current HEAD at verification. Earlier [run 46932963517](https://github.com/manuelRamote/wazuh-blue-team-lab/actions/runs/46932963517) also succeeded before the QA expansion. These results validate Python automated checks; they do **not** confirm Wazuh native rule-engine replay.
 
 ## What is covered
 
