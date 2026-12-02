@@ -17,9 +17,9 @@
 - [ ] **M02 — Verificar y documentar limpieza del laboratorio.**
   - LAB-003: verificar ausencia de valores Run/RunOnce de prueba en el perfil donde se crearon y mantener `logall`/`logall_json` desactivados.
   - LAB-005: confirmar eliminación de la tarea `WazuhLab005`.
-  - LAB-006: deshabilitar o borrar la cuenta local `WazuhLab006` cuando ya no se utilice.
+  - LAB-006: deshabilitar o borrar las cuentas locales `WazuhLab006` y `WazuhLab007` después de la prueba de correlación cruzada.
   - **Comprobaciones 2026-12-01:** `Get-ScheduledTask -TaskName 'WazuhLab005'` no devolvió resultados; `Get-LocalUser` confirma `WazuhLab006` habilitado; en Ubuntu, `/var/ossec/etc/ossec.conf` tiene `logall=no` y `logall_json=no` (líneas 11–12). Una segunda consulta explícita de `HKCU` mediante `GetValueNames()` confirmó **sin valores `WazuhLab003*` en `Run`** y **`RunOnce` inexistente** para la cuenta consultada.
-  - **Pendiente:** deshabilitar/eliminar `WazuhLab006` **después** de los tests de M03. Se conserva intencionadamente para esas pruebas; no borrar aún. LAB-003 queda verificado para el perfil `HKCU` consultado, sin afirmar una auditoría de todos los perfiles.
+  - **Pendiente:** confirmar deshabilitación/eliminación de `WazuhLab006` y `WazuhLab007` tras finalizar las pruebas de LAB-006 el 2026-12-02. LAB-003 queda verificado para el perfil `HKCU` consultado, sin afirmar una auditoría de todos los perfiles.
   - **Criterio de aceptación:** comandos y resultados documentados; sin cambios persistentes de prueba innecesarios.
 
 ## P1 — Calidad técnica
@@ -30,7 +30,7 @@
   - LAB-003: introducir una modificación de registro fuera de Run/RunOnce, sin alerta 100122.
   - LAB-004: verificar recepción por Manager del evento de `curl.exe` usado como control negativo.
   - LAB-005: verificar recepción por Manager del evento `schtasks /Query` y ausencia de regla 100124.
-  - LAB-006: cuatro fallos en 60 s (**2026-12-01: validado; 4 eventos Windows 4625 + 4 alertas Wazuh 60122 + 0 alertas 100150 dentro del rango relativo comprobado; captura negativa subida y vinculada en el informe**); cinco fallos entre dos usuarios; **cinco fallos fuera de ventana validados el 2026-12-02 (5 eventos Windows 4625, 5 alertas Wazuh 60122, 0 alertas 100150; capturas pendientes de subir)**; **`targetUserName` real verificado el 2026-12-02 en histórico JSON (`WazuhLab006`, Event ID 4625, regla 100150)**.
+  - LAB-006: cuatro fallos en 60 s (**2026-12-01: validado; 4 eventos Windows 4625 + 4 alertas Wazuh 60122 + 0 alertas 100150 dentro del rango relativo comprobado; captura negativa subida y vinculada en el informe**); **cinco fallos entre dos usuarios validados el 2026-12-02 (2+3, cinco alertas 60122, 0 de 100150; captura pendiente de subir)**; **cinco fallos fuera de ventana validados el 2026-12-02 (5 eventos Windows 4625, 5 alertas Wazuh 60122, 0 alertas 100150; capturas pendientes de subir)**; **`targetUserName` real verificado el 2026-12-02 en histórico JSON (`WazuhLab006`, Event ID 4625, regla 100150)**.
   - **Criterio de aceptación:** resultados positivos y negativos trazables, con explicaciones de posibles falsos positivos y límites de cobertura.
 
 - [ ] **M04 — Publicar configuración reproducible y saneada.**
@@ -76,4 +76,6 @@
 
 | 2026-12-02 | M03/LAB-006: cinco intentos separados 73–81 s, cinco 4625, cinco 60122 y ninguna 100150 en el histórico UTC revisado | Control negativo temporal validado; captura aún no subida |
 
-> **Siguiente paso:** M03/LAB-006 (control negativo de correlación entre dos usuarios). M02 se cerrará tras deshabilitar las cuentas de laboratorio.
+| 2026-12-02 | M03/LAB-006: cinco intentos en <60 s repartidos entre WazuhLab006 (2) y WazuhLab007 (3); cinco alertas 60122, cero alertas 100150 | Control negativo multiusuario validado; pendiente subir captura y deshabilitar cuentas |
+
+> **Siguiente paso:** deshabilitar `WazuhLab006` y `WazuhLab007` y comprobar `Enabled=False` para cerrar M02. M03 sigue abierto por controles adicionales de LAB-001 a LAB-005 y mejora de evidencias.
