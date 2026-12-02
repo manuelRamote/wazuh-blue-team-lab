@@ -5,11 +5,29 @@ on:
     paths:
       - "detections/**"
       - "tests/**"
+      - "config/**"
+      - "architecture/**"
+      - "docs/**"
+      - "test-cases/**"
+      - "evidence/**"
+      - "README.md"
+      - "ROADMAP.md"
+      - ".gitignore"
+      - "LICENSE"
       - ".github/workflows/validate-detections.yml"
   pull_request:
     paths:
       - "detections/**"
       - "tests/**"
+      - "config/**"
+      - "architecture/**"
+      - "docs/**"
+      - "test-cases/**"
+      - "evidence/**"
+      - "README.md"
+      - "ROADMAP.md"
+      - ".gitignore"
+      - "LICENSE"
       - ".github/workflows/validate-detections.yml"
   workflow_dispatch:
 
@@ -19,9 +37,12 @@ permissions:
 jobs:
   static-rule-contracts:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Install Python
         uses: actions/setup-python@v5
         with:
