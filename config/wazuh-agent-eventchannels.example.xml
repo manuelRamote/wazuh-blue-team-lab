@@ -8,9 +8,11 @@
 
   Windows Wazuh agent usually already collects the Security channel.
   Edit the existing Security <localfile> block instead of adding a duplicate.
-  The optional 4625-only query narrows collected Security events, which may
-  suppress other Windows Security detections. In a general SOC deployment
-  keep the organization's existing Security collection requirements.
+  In the working lab, the Security channel query excludes a list of noisy
+  event IDs; 4625 is NOT excluded. The query below mirrors the observed
+  exclusion conditions as of 2026-12-02, but is not a full export of the
+  deployed agent configuration. Another deployment may need a different
+  filter, or no filter at all. Preserve organizational audit requirements.
 
   Keep existing <client>, manager address, enrollment, and other settings.
 -->
@@ -21,11 +23,11 @@
     <log_format>eventchannel</log_format>
   </localfile>
 
-  <!-- LAB-006: native Windows Security event ID 4625.
-       The query is optional and provided only for a narrowly scoped lab. -->
+  <!-- LAB-006: native Windows Security event ID 4625, not excluded.
+       Observed Security exclusions from the working lab. Review before use. -->
   <localfile>
     <location>Security</location>
     <log_format>eventchannel</log_format>
-    <query>Event/System[EventID=4625]</query>
+    <query>Event/System[EventID != 5145 and EventID != 5156 and EventID != 5447 and EventID != 4656 and EventID != 4658 and EventID != 4663 and EventID != 4660 and EventID != 4670 and EventID != 4690 and EventID != 4703 and EventID != 4907 and EventID != 5152 and EventID != 5157]</query>
   </localfile>
 </ossec_config>
