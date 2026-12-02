@@ -1,19 +1,26 @@
-# LAB-002 — PowerShell EncodedCommand detection
+# LAB-002 — PowerShell EncodedCommand
 
-**Status:** Validated end-to-end on 2026-11-27 in an authorized, isolated lab.
+| Field | Verified information |
+|---|---|
+| Data source | Sysmon Event ID `1` (Process Create) |
+| Custom rule / level | `100121` / **7** |
+| MITRE ATT&CK | [T1059.001 — PowerShell](https://attack.mitre.org/techniques/T1059/001/) |
+| Validation | Positive end-to-end test confirmed on **2026-11-27** |
 
-## Goal
+> **Scope:** Authorized, isolated VirtualBox testing. Observed behavior is not evidence of malicious intent.
+
+## Objective
 
 Detect when `powershell.exe` (or `pwsh.exe`) launches with the `-EncodedCommand` or `-enc` switch. This is a useful **investigation signal**, not a stand-alone indicator of malicious behavior.
 
-## Environment and data source
+## Environment and telemetry
 
 - Wazuh 4.14.10 (Manager / Indexer / Dashboard)
 - Wazuh Agent 4.14.10 on Windows 11 Enterprise LTSC 2024 Evaluation, test agent `001`
 - Sysmon process creation **Event ID 1**, ingested through `Microsoft-Windows-Sysmon/Operational`
 - Private VirtualBox host-only network
 
-## Detection
+## Detection logic
 
 [Rule XML](../detections/LAB-002-powershell.xml)
 
@@ -27,7 +34,7 @@ Detect when `powershell.exe` (or `pwsh.exe`) launches with the `-EncodedCommand`
 | MITRE ATT&CK | `T1059.001` — PowerShell |
 | Tactic shown in the alert | Execution |
 
-## Reproduce safely
+## Test procedure
 
 **On the Wazuh Manager**: save the rule as `/var/ossec/etc/rules/lab002_powershell.xml`, validate it, and reload the Manager only after validation:
 
@@ -57,7 +64,7 @@ LAB-002-Wazuh
 agent.id: "001" AND rule.id: "100121"
 ```
 
-## Verified findings
+## Observed results
 
 On **2026-11-27**, the lab generated an alert with:
 
@@ -76,13 +83,6 @@ On **2026-11-27**, the lab generated an alert with:
 | Alert timestamp (Dashboard local time) | 2026-11-27 13:24:30.010 |
 
 The test PowerShell session printed `LAB-002-Wazuh`. The Wazuh event included the command-line argument, source process and parent relationship. These observations confirm the telemetry-to-alert path for the test.
-
-## Detection limitations / false positives
-
-- **EncodedCommand is not inherently malicious**. Legitimate automation, administration, orchestration, and scripts can also use it.
-- This introductory regex covers `-enc` and `-EncodedCommand` but not every PowerShell parameter abbreviation or spacing/quoting variation. It should not be treated as comprehensive detection coverage.
-- Proposed improvements include pairing with unusual parent processes, execution context, signer information, specific decoded content, and temporal correlations with other alerts.
-- MITRE mapping describes the observed execution technique; it does not mean the test was an attack.
 
 ## Visual evidence
 
@@ -108,6 +108,15 @@ The alert identifies rule `100121`, severity `7` and technique `T1059.001` (Powe
 
 ![LAB-002 Wazuh rule and MITRE mapping](../evidence/LAB-002-wazuh-alert-details.png)
 
-## Evidence handling
+## Limitations and next steps
+
+- **EncodedCommand is not inherently malicious**. Legitimate automation, administration, orchestration, and scripts can also use it.
+- This introductory regex covers `-enc` and `-EncodedCommand` but not every PowerShell parameter abbreviation or spacing/quoting variation. It should not be treated as comprehensive detection coverage.
+- Proposed improvements include pairing with unusual parent processes, execution context, signer information, specific decoded content, and temporal correlations with other alerts.
+- MITRE mapping describes the observed execution technique; it does not mean the test was an attack.
+
+## Cleanup and evidence handling
 
 The original screenshots remain outside the repository. Public-facing evidence is cropped or redacted where appropriate, and no secret material or authentication keys are committed. This is a controlled benign test, not an actual intrusion.
+
+The controlled test only executed a harmless output command; no persistent Windows object was created by this test.
