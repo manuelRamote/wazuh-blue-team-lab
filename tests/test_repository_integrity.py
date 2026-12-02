@@ -127,6 +127,16 @@ class RepositoryIntegrityTests(unittest.TestCase):
                 self.assertNotIn(path.name.lower(), forbidden_names)
                 self.assertNotIn(path.suffix.lower(), forbidden_extensions)
 
+    def test_evidence_pngs_stay_in_evidence_directory(self):
+        for image in ROOT.rglob("*.png"):
+            if ".git" in image.parts:
+                continue
+            with self.subTest(path=image.relative_to(ROOT).as_posix()):
+                self.assertEqual(
+                    image.parent, ROOT / "evidence",
+                    "Place reviewed evidence images under evidence/, not the repository root",
+                )
+
     def test_every_png_is_referenced(self):
         report_text = "\n".join(
             path.read_text(encoding="utf-8")
