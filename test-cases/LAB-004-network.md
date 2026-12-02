@@ -1,6 +1,13 @@
-# LAB-004 — Network connection detection with Sysmon and Wazuh
+# LAB-004 — PowerShell network connection
 
-**Status:** Positive detection **validated** on 2026-12-01. A negative-control connection from `curl.exe` was seen by Sysmon and did not produce a matching custom alert in the Manager's `alerts.json` query. Manager-side receipt of the *specific* curl event remains an optional verification step.
+| Field | Verified information |
+|---|---|
+| Data source | Sysmon Event ID `3` (Network Connection) |
+| Custom rule / level | `100123` / **6** |
+| MITRE ATT&CK | Not assigned; lab HTTPS connection alone is not malicious |
+| Validation | Positive test confirmed on **2026-12-01**; `curl.exe` negative event observed locally, Manager ingestion check pending |
+
+> **Scope:** Authorized, isolated VirtualBox testing. Observed behavior is not evidence of malicious intent.
 
 ## Objective
 
@@ -8,7 +15,7 @@ Use **Sysmon Event ID 3 (Network connection)** to identify processes initiating 
 
 **Important:** The observed traffic is authorized, benign test traffic to a Wazuh Dashboard. It does **not** indicate a compromise or an inherently suspicious destination. The exercise demonstrates process-aware network filtering.
 
-## Lab environment
+## Environment and telemetry
 
 - Windows 11 Enterprise LTSC 2024 evaluation (`Win11-SOC-LAB`)
 - Wazuh Agent 4.14.10; agent ID `001`
@@ -16,7 +23,7 @@ Use **Sysmon Event ID 3 (Network connection)** to identify processes initiating 
 - Ubuntu Server Wazuh Manager / Indexer / Dashboard 4.14.10
 - VirtualBox Host-only network (`192.168.56.102` → `192.168.56.10`)
 
-## Sysmon telemetry setup
+### Sysmon collection configuration
 
 Sysmon Event ID 3 was initially disabled. We updated its XML configuration, while retaining the existing process-creation and Run/RunOnce registry filters:
 
@@ -40,7 +47,7 @@ The Windows administrator applied the configuration with `C:\Windows\Sysmon.exe 
 
 This Sysmon filter records **any matching process** that connects to the lab server. The Wazuh rule below applies a narrower process condition.
 
-## Custom Wazuh rule
+## Detection logic
 
 [LAB-004 rule XML](../detections/LAB-004-network.xml)
 
@@ -57,7 +64,9 @@ This Sysmon filter records **any matching process** that connects to the lab ser
 
 No MITRE ATT&CK technique is assigned: a simple HTTPS connection by PowerShell, without further context, does not justify a specific malicious-technique classification.
 
-## Positive test — PowerShell
+## Test procedure
+
+### Positive: PowerShell connection
 
 1. Install the XML as `/var/ossec/etc/rules/lab004_network.xml` on Ubuntu Server.
 2. Validate and restart the Manager:
@@ -75,36 +84,7 @@ No MITRE ATT&CK technique is assigned: a simple HTTPS connection by PowerShell, 
    agent.id: "001" AND rule.id: "100123"
    ```
 
-**Observed positive event:**
-
-| Field | Observation |
-|---|---|
-| Wazuh rule | `100123` |
-| Alert level | `6` |
-| Windows agent | `Win11-SOC-LAB` |
-| Sysmon Event | `3` |
-| Executable | `C:\Windows\System32\WindowsPowerShell\v1.0\powershell_ise.exe` |
-| Source IP | `192.168.56.102` |
-| Destination IP | `192.168.56.10` |
-| Destination port | `443` |
-| Source port | `49712` |
-| Protocol | `tcp` |
-| Initiated | `true` |
-| Wazuh alert time (Dashboard) | 2026-12-01 17:53:57.887 |
-
-**Real Wazuh Dashboard — custom alert in Threat Hunting:**
-
-![LAB-004 positive alert shown in Wazuh Threat Hunting](../evidence/LAB-004-wazuh-threat-hunting.png)
-
-**Wazuh alert rule information:**
-
-![LAB-004 rule 100123 severity 6 details](../evidence/LAB-004-wazuh-rule-details.png)
-
-**Wazuh Event ID 3 fields (identifiers redacted):**
-
-![LAB-004 Wazuh network event with process and TCP destination](../evidence/LAB-004-wazuh-network-event-sanitized.png)
-
-## Negative control — curl.exe
+### Negative control: curl.exe
 
 The same destination was accessed with `curl.exe`, which is **not** in the PowerShell process allowlist for this rule:
 
@@ -150,7 +130,42 @@ sudo jq -c '
 
 **Interpretation:** The positive case alerted and the negative case did not. This is consistent with the intended process filter. For stronger coverage evidence, also verify that the *curl* Event ID 3 reached the Wazuh Manager (for example with temporarily enabled event archiving or another sanctioned telemetry search). An empty alert query alone is not proof of Manager ingestion.
 
-## Limitations and future improvements
+## Observed results
+
+**Observed positive event:**
+
+| Field | Observation |
+|---|---|
+| Wazuh rule | `100123` |
+| Alert level | `6` |
+| Windows agent | `Win11-SOC-LAB` |
+| Sysmon Event | `3` |
+| Executable | `C:\Windows\System32\WindowsPowerShell\v1.0\powershell_ise.exe` |
+| Source IP | `192.168.56.102` |
+| Destination IP | `192.168.56.10` |
+| Destination port | `443` |
+| Source port | `49712` |
+| Protocol | `tcp` |
+| Initiated | `true` |
+| Wazuh alert time (Dashboard) | 2026-12-01 17:53:57.887 |
+
+The `curl.exe` negative-control evidence and its ingestion limitations are recorded in the test procedure above.
+
+## Visual evidence
+
+**Real Wazuh Dashboard — custom alert in Threat Hunting:**
+
+![LAB-004 positive alert shown in Wazuh Threat Hunting](../evidence/LAB-004-wazuh-threat-hunting.png)
+
+**Wazuh alert rule information:**
+
+![LAB-004 rule 100123 severity 6 details](../evidence/LAB-004-wazuh-rule-details.png)
+
+**Wazuh Event ID 3 fields (identifiers redacted):**
+
+![LAB-004 Wazuh network event with process and TCP destination](../evidence/LAB-004-wazuh-network-event-sanitized.png)
+
+## Limitations and next steps
 
 - Only **one authorized destination** was tested; this is a learning rule, not a general PowerShell C2 detector.
 - Network connections to other hosts are not collected by this Sysmon configuration. Absence of an alert does not mean a process had no network activity.
@@ -158,3 +173,7 @@ sudo jq -c '
 - A benign PowerShell operation can be flagged; investigate process ancestry, command line, destination reputation, user context, prevalence, and accompanying actions before escalating.
 - Possible future work: observe alternate endpoints, test negative conditions (wrong port/IP), verify Manager-side ingestion for curl, and extend investigation with PowerShell process-creation telemetry.
 - Screenshots are from actual Windows and Wazuh lab sessions; local username/process GUID values were redacted rather than recreating the interface.
+
+## Cleanup and evidence handling
+
+The connection test accessed the existing authorized Wazuh Dashboard on a private Host-only network and did not add persistent user accounts or scheduled tasks. Sysmon network-connection filtering was adjusted for this lab; review or restore that filter before reusing the VM for a different exercise. Screenshots omit local identifiers as described above.
