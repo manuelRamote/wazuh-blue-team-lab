@@ -42,6 +42,12 @@ All fixture names and host/user strings are **invented demonstration data** or d
 - The standalone JSON fixtures are **not directly compatible** with Wazuh \`eventchannel\` raw-log input. Do not pipe them to \`wazuh-logtest\` and claim a real alert.
 - Only committed \`detections/*.xml\` is scanned. A real Manager may also have rules in \`local_rules.xml\`; the original lab checked them separately with \`wazuh-analysisd -t\`.
 
+## LAB-005 historical replay candidate (2026-12-02)
+
+A read-only `jq` query of `/var/ossec/logs/alerts/2026/Dec/ossec-alerts-01.json` found **two rule `100124` alert records** (2026-12-01 at `17:16:53.321+0000` and `17:22:28.377+0000`) with `full_log` present and length **2,722 characters** each; their decoder is `windows_eventchannel`.
+
+**This is a candidate input, not a confirmed logtest replay.** Before invoking `wazuh-logtest`, verify privately that `full_log` is a valid single-line raw event in the format expected by Wazuh. Do not copy the full event to GitHub or chat; it can contain Windows usernames, SIDs, hashes, host identifiers and other sensitive values. A corresponding negative case can be generated with deliberately changed command-line fields, clearly labeled as synthetic, after a real positive engine match is established.
+
 ## Wazuh-native test: separate verification (not executed yet for M05)
 
 The original lab already showed true positive alerts for LAB-001–006 in Wazuh Dashboard/Manager and negative controls for LAB-006. However, **the synthetic fixtures have not been independently replayed through \`wazuh-logtest\`**.
