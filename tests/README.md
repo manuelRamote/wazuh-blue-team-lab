@@ -31,7 +31,7 @@ The same command is configured in [.github/workflows/validate-detections.yml](..
 | Correlation model | Positive five events, negative four events, separated events, mixed usernames, mixed agents and incorrect parent SID |
 | Reference configuration | Sysmon and agent XML parse successfully; required event channels and basic filters exist |
 | ATT&CK metadata | The six committed rules preserve their declared technique IDs or deliberately omit them |
-| Repository integrity | Local Markdown links resolve; all case reports link to their detection XML; PNG evidence is referenced |
+| Repository integrity | Local Markdown links resolve; each case report links its detection XML; PNG evidence is referenced and must be stored under `evidence/` |
 | Artifact guardrail | Obvious raw log, key, credential-container, packet-capture and VM disk filenames are rejected (not a full secret scan) |
 
 **Current fixture set:** 25 synthetic field-condition cases for LAB-001–005 plus six simplified LAB-006 sequence scenarios, stored in [fixtures/synthetic_cases.json](fixtures/synthetic_cases.json).
