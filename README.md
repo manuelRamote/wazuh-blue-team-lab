@@ -117,6 +117,8 @@ These rules demonstrate **controlled detection-engineering exercises**. They are
 
 This lab is defensive and operates in an authorized test environment. Do **not** commit credentials, private keys, `client.keys`, raw unredacted logs, certificates, authentication tokens or VM images. Review the screenshots and infrastructure identifiers before considering public repository visibility.
 
-**Before changing repository visibility:** consult the [pre-publication safety and history checklist](docs/PUBLICATION_CHECKLIST.md). The working tree and PNGs have been reviewed, but full Git history remains to be checked.
+**License:** [MIT](LICENSE), copyright © 2026 manuelRamote. The rules, examples and documentation are provided for authorized defensive research and education. Third-party products and trademarks referenced in screenshots remain the property of their respective owners.
+
+**Before changing repository visibility:** consult the [pre-publication safety and history checklist](docs/PUBLICATION_CHECKLIST.md). Current source files and screenshots were reviewed and historical filename/diff checks completed; two initial, non-rendering LAB-001 image versions could not be visually audited. Review that residual risk before publishing.
 
 **[Track remaining work in ROADMAP.md](ROADMAP.md)**.
