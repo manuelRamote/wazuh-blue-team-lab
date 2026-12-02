@@ -108,4 +108,6 @@
 
 | 2026-12-02 | M07: repositorio publicado por su propietario, comprobado por GitHub API (`visibility=public`, licencia MIT, descripción y 8 topics); GitHub Actions conserva ejecuciones correctas | **M07 completado** con límites de la revisión histórica documentados |
 
+| 2026-12-02 | Auditoría técnica del repositorio público: nuevos controles de integridad XML/enlaces/evidencias, barrera de nombres sensibles, ampliación de CI y corrección de coincidencia de nombre en LAB-004 | [Informe QA](docs/QUALITY_ASSURANCE.md); LAB-004 actualizado requiere revalidación real |
+
 > **Siguiente paso:** continuar M03 con pruebas negativas de LAB-001–005 y confirmar ingesta en el Manager donde sea posible. M04 continúa pendiente de reconstrucción desde cero; M05 tiene suite de tests estáticos/sintéticos en CI y el replay de Windows EventChannel sigue siendo una limitación conocida.
