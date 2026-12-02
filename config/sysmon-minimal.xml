@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Wazuh Blue Team Lab - reference/minimal Sysmon filter for Sysmon 15.22.
+
+  Lab-only settings. This is a reconstructed configuration example based on
+  observed test requirements; it is NOT a byte-for-byte export from the VM.
+
+  ProcessCreate (ID 1) -> LAB-001, LAB-002, LAB-005
+  RegistryEvent (ID 13) -> LAB-003 Run and RunOnce values
+  NetworkConnect (ID 3) -> LAB-004, only connections to the lab server
+
+  Security event ID 4625 (LAB-006) is a native Windows Security event, NOT
+  a Sysmon event: configure Wazuh Agent channel collection separately.
+
+  The server address 192.168.56.10 is a lab example; change it for your lab.
+  CAUTION: empty exclude on ProcessCreate records ALL process creations and
+  should not be used in a production environment without noise tuning.
+-->
+<Sysmon schemaversion="4.82">
+  <HashAlgorithms>sha256</HashAlgorithms>
+  <EventFiltering>
+    <!-- Sysmon Event ID 1: all process creations; useful for a SMALL lab. -->
+    <ProcessCreate onmatch="exclude" />
+
+    <!-- Sysmon Event ID 13: registry value updates under Run / RunOnce.
+         Other RegistryEvent types (IDs 12/14) may also be logged by Sysmon. -->
+    <RegistryEvent onmatch="include">
+      <TargetObject condition="contains">\CurrentVersion\Run\</TargetObject>
+      <TargetObject condition="contains">\CurrentVersion\RunOnce\</TargetObject>
+    </RegistryEvent>
+
+    <!-- Sysmon Event ID 3: connections to the dedicated lab server only.
+         The Wazuh LAB-004 rule narrows the source process and port to 443. -->
+    <NetworkConnect onmatch="include">
+      <DestinationIp condition="is">192.168.56.10</DestinationIp>
+    </NetworkConnect>
+  </EventFiltering>
+</Sysmon>
