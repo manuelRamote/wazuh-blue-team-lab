@@ -142,10 +142,13 @@ Rule files are **standalone Wazuh `<group>` blocks** for the Manager; they are n
 2. Check whether any target ID already exists. The following scan is **read-only**:
 
    ~~~bash
-   sudo grep -R -nE 'id="(100120|100121|100122|100123|100124|100150)"' /var/ossec/etc/rules/
+   sudo find /var/ossec/etc/rules/ -maxdepth 1 -type f -name '*.xml' \
+  -exec grep -nHE 'id="(100120|100121|100122|100123|100124|100150)"' {} +
    ~~~
 
    On a clean Manager there should be **no existing copies** of the six custom IDs. If any ID is present, compare definitions and retain **one** copy instead of installing duplicates.
+
+   **Why only `*.xml` files?** A broad recursive `grep -R` also matches backup files such as `local_rules.xml.bak`, which can falsely look like a second active definition. The 2026-12-02 working-lab scan found `100120` once in `local_rules.xml` and once in `local_rules.xml.bak`. The `.bak` file is a retained backup; check actual `<ruleset>` includes/directories if your Wazuh configuration uses unusual filename patterns or explicit rule includes.
 
 3. When the rule IDs are absent, copy the standalone XML files from your **transferred local repository** (`/path/to/wazuh-blue-team-lab` is a placeholder; replace it with the actual directory) to the rules directory:
 
@@ -162,14 +165,16 @@ Rule files are **standalone Wazuh `<group>` blocks** for the Manager; they are n
 
    ~~~bash
    sudo /var/ossec/bin/wazuh-analysisd -t
+   echo "Exit status: $?"
    ~~~
 
-   Fix any configuration error before proceeding. After a successful test:
+   **Expected exit status: `0`**. A message beginning `INFO` about the rule-tree memory threshold is not, on its own, a configuration error. On the existing lab (2026-12-02), the test returned to the shell with this informational message and no visible errors, although the exit code was not captured separately. Fix any configuration error before proceeding. After a successful test:
 
    ~~~bash
    sudo systemctl restart wazuh-manager
    sudo systemctl is-active wazuh-manager
-   sudo grep -R -nE 'id="(100120|100121|100122|100123|100124|100150)"' /var/ossec/etc/rules/
+   sudo find /var/ossec/etc/rules/ -maxdepth 1 -type f -name '*.xml' \
+  -exec grep -nHE 'id="(100120|100121|100122|100123|100124|100150)"' {} +
    ~~~
 
 5. The native parent rule chain is version-dependent; the following values were validated in the **4.14.10** lab:
@@ -182,6 +187,8 @@ Rule files are **standalone Wazuh `<group>` blocks** for the Manager; they are n
    | `100123` | `61605` | Sysmon 3 / PowerShell TCP to lab HTTPS |
    | `100124` | `61603` | Sysmon 1 / `schtasks.exe /Create` |
    | `100150` | `60122` via `if_matched_sid` | Windows Security 4625; count 5 / 60 seconds / username |
+
+**Read-only check on the running Manager (2026-12-02):** `100120` and `100150` were located in `local_rules.xml`; `100121`, `100122`, `100123` and `100124` were located in their individual custom XML files. A broad scan also encountered the `100120` definition in the retained `.bak` backup, which should not be counted as a second live XML definition. The `wazuh-analysisd -t` output showed no explicit error. The historical LAB-001–006 positive results independently support that the working Manager processed these rules, but do not validate a fresh installation from this guide.
 
 A passing syntax check does **not** prove successful detection. Re-run the **positive tests in the individual [test cases](../test-cases/)** and check the actual alert IDs. Rules that use native parent IDs should be reviewed again if the Wazuh version changes.
 
