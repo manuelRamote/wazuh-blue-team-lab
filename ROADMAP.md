@@ -1,6 +1,6 @@
 # Roadmap de mejora — Wazuh Blue Team Lab
 
-**Fecha de revisión:** 2026-12-01  
+**Fecha de revisión:** 2026-12-02  
 **Objetivo:** elevar este laboratorio de SOC / Detection Engineering desde pruebas positivas funcionales hasta un portfolio verificable, reproducible y apto para revisión técnica.
 
 > Estados: [x] completado · [ ] pendiente. Se marca un punto como completado solo cuando se cumple su criterio de aceptación. Mantener el README y los informes alineados con las pruebas observadas, sin presentar pruebas pendientes como realizadas.
@@ -30,7 +30,7 @@
   - LAB-003: introducir una modificación de registro fuera de Run/RunOnce, sin alerta 100122.
   - LAB-004: verificar recepción por Manager del evento de `curl.exe` usado como control negativo.
   - LAB-005: verificar recepción por Manager del evento `schtasks /Query` y ausencia de regla 100124.
-  - LAB-006: cuatro fallos en 60 s (**2026-12-01: validado; 4 eventos Windows 4625 + 4 alertas Wazuh 60122 + 0 alertas 100150 dentro del rango relativo comprobado; captura negativa subida y vinculada en el informe**); cinco fallos entre dos usuarios; cinco fallos fuera de ventana; comprobar `targetUserName` real.
+  - LAB-006: cuatro fallos en 60 s (**2026-12-01: validado; 4 eventos Windows 4625 + 4 alertas Wazuh 60122 + 0 alertas 100150 dentro del rango relativo comprobado; captura negativa subida y vinculada en el informe**); cinco fallos entre dos usuarios; cinco fallos fuera de ventana; **`targetUserName` real verificado el 2026-12-02 en histórico JSON (`WazuhLab006`, Event ID 4625, regla 100150)**.
   - **Criterio de aceptación:** resultados positivos y negativos trazables, con explicaciones de posibles falsos positivos y límites de cobertura.
 
 - [ ] **M04 — Publicar configuración reproducible y saneada.**
@@ -72,4 +72,6 @@
 
 | 2026-12-01 | M03/LAB-006: evidencia de ausencia de regla 100150 para cuatro fallos, subida y enlazada | Completada para este control; resto de M03 pendiente |
 
-> **Siguiente paso:** M02 (verificar y documentar limpieza del laboratorio).
+| 2026-12-02 | M03/LAB-006: verificación histórica del evento 100150 y del campo `data.win.eventdata.targetUserName = WazuhLab006` | Completada para el evento observado; pendiente comprobar aislamiento entre usuarios |
+
+> **Siguiente paso:** M03/LAB-006 (cinco fallos separados >60 s; luego dos usuarios). M02 se cerrará tras deshabilitar la cuenta de laboratorio.
