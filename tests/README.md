@@ -16,7 +16,7 @@ No Wazuh installation, credentials, Windows machine or pip packages are needed.
 
 The same command is configured in [.github/workflows/validate-detections.yml](../.github/workflows/validate-detections.yml), triggered for changes to \`detections/\` and \`tests/\` and available through **Actions → Validate Wazuh lab rule contracts → Run workflow**.
 
-**CI status:** The workflow file being present in GitHub is not evidence that an Actions run succeeded. Look for an actual successful run in the repository's Actions tab before claiming CI was validated.
+**CI verification (2026-12-02):** [GitHub Actions run 46932963517](https://github.com/manuelRamote/wazuh-blue-team-lab/actions/runs/46932963517) completed with **`success`**, including the `Run synthetic contract tests` job step. This confirms Python automated checks executed successfully on GitHub Actions; it does **not** confirm Wazuh native rule-engine replay.
 
 ## What is covered
 
@@ -62,7 +62,7 @@ Official references: [Wazuh testing decoders and rules](https://documentation.wa
 - [x] Static XML/metadata and synthetic test suite committed.
 - [x] Positive and negative fixtures written for multiple custom rules.
 - [x] CI workflow configured for code changes.
-- [ ] **Confirm actual Python suite execution**, locally or in a successful GitHub Actions run.
+- [x] **Confirm actual Python suite execution:** GitHub Actions run 46932963517 passed.
 - [ ] **Confirm at least one Wazuh-native positive + negative logtest case** using a suitable raw log line, or explicitly retain this as a separate future integration test if accepting M05 as a static-test milestone.
 
 Real investigation outcomes remain in the six [case reports](../test-cases/). This test harness adds a **fast, honest quality gate** rather than replacing them.
