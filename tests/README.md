@@ -62,6 +62,18 @@ echo "logtest match exit status: $?"
 
 Exit status `0` means the input matched all three conditions. **A nonzero code here is not evidence that the actual LAB-005 production rule failed**: Windows EventChannel `full_log` replay can be decoded as `json` instead of `windows_eventchannel` in the CLI testing path, which alters parent rule matching. Do **not** modify Wazuh's built-in base rule `60000` or restart the working Manager merely to force a match. Keep the actual output/result documented and interpret it in the light of that limitation. More details in [Wazuh issue #36291](https://github.com/wazuh/wazuh/issues/36291).
 
+### First native attempt — exact match did not reproduce (2026-12-02)
+
+On the working Wazuh Manager, the first historical LAB-005 `full_log` was piped directly (without printing its content) to:
+
+~~~bash
+sudo /var/ossec/bin/wazuh-logtest -q -U '100124:8:windows_eventchannel'
+~~~
+
+The shell reported **exit status `1`**. This means the requested exact rule/level/decoder triple was **not confirmed** by that test; it **does not** invalidate the previously observed, real LAB-005 alert in Wazuh Manager/Dashboard. The decoding path is not yet diagnosed. Wazuh maintainers explain that raw Windows EventChannel JSON can be decoded as generic `json` by `wazuh-logtest` rather than the native eventchannel decoder ([Wazuh issue #25510](https://github.com/wazuh/wazuh/issues/25510)). **Do not edit Wazuh's built-in rules or restart the production/lab Manager just to force this replay.**
+
+Next diagnostic: rerun the same input with `wazuh-logtest -v`, but filter the output to only Phase 2's `name` and Phase 3's `id`/`level` to avoid exposing the complete event. A real positive and negative engine-level regression test remain **pending**.
+
 ## Wazuh-native test: separate verification (not executed yet for M05)
 
 The original lab already showed true positive alerts for LAB-001–006 in Wazuh Dashboard/Manager and negative controls for LAB-006. However, **the synthetic fixtures have not been independently replayed through \`wazuh-logtest\`**.
