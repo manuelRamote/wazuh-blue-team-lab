@@ -78,5 +78,6 @@
 
 | 2026-12-02 | M03/LAB-006: cinco intentos en <60 s repartidos entre WazuhLab006 (2) y WazuhLab007 (3); cinco alertas 60122, cero alertas 100150 | Control negativo multiusuario validado; captura pendiente de subir |
 | 2026-12-02 | M02: ambas cuentas temporales `WazuhLab006` y `WazuhLab007` deshabilitadas y comprobadas con `Get-LocalUser` (`Enabled=False`) | **M02 completado**; captura de limpieza pendiente de subir |
+| 2026-12-02 | M03/LAB-006: cuatro capturas de Dashboard recibidas (2×60122 con cinco eventos, 2×100150 sin resultados) y convertidas a PNG, con nombres definitivos | Pendiente subir las cuatro capturas a `evidence/` y enlazar en el informe |
 
-> **Siguiente paso:** incorporar a `evidence/` capturas finales de las pruebas temporales, multiusuario y limpieza; enlazarlas en LAB-006. M03 sigue abierto por controles adicionales de LAB-001 a LAB-005, pero la batería positiva/negativa de LAB-006 está validada en laboratorio.
+> **Siguiente paso:** subir a `evidence/` las cuatro capturas de Wazuh Dashboard del 2026-12-02 (paquete PNG preparado; 60122/100150 para multiusuario y ventana temporal), enlazarlas en LAB-006; opcionalmente sumar evidencia de limpieza. M03 sigue abierto por controles adicionales de LAB-001 a LAB-005, pero la batería positiva/negativa de LAB-006 está validada en laboratorio.
