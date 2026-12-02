@@ -36,6 +36,8 @@ The synthetic fixtures currently cover **25 field-condition examples** for LAB-0
 
 The workflow and latest run results are available under [GitHub Actions](../.github/workflows/validate-detections.yml) and the [Actions execution history](https://github.com/manuelRamote/wazuh-blue-team-lab/actions/workflows/validate-detections.yml).
 
+**Verified manual CI run (2026-12-02):** [workflow run 46946295513](https://github.com/manuelRamote/wazuh-blue-team-lab/actions/runs/46946295513) finished with **success** on branch `main`, commit `b4e29647ae7b285de7cd3f1662dd3a293c65bf68`. At verification time this was the repository's current `main` commit. It confirms the Python tests passed for that snapshot, not a native Wazuh engine replay.
+
 ## Outstanding validations, in priority order
 
 1. **Live-revalidate the tightened LAB-004 XML** after updating the isolated Manager: `wazuh-analysisd -t`, benign PowerShell TCP connection, custom rule `100123`, and a negative executable-name boundary test. Until then, the original successful alert is historical evidence for the earlier rule version.
