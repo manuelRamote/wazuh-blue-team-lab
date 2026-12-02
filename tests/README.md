@@ -112,6 +112,8 @@ Official references: [Wazuh testing decoders and rules](https://documentation.wa
 - [x] **Confirm actual Python suite execution:** GitHub Actions run 46932963517 passed.
 - [ ] **Confirm at least one Wazuh-native positive + negative logtest case** using a suitable raw log line, or explicitly retain this as a separate future integration test if accepting M05 as a static-test milestone.
 
+For the rule-by-rule review and current integration gaps, see the [technical quality report](../docs/QUALITY_ASSURANCE.md).
+
 The additional checks live in [test_repository_integrity.py](test_repository_integrity.py). They validate repository consistency only: passing XML syntax or link checks **does not** prove the Sysmon/Wazuh configuration will work after a fresh deployment.
 
 Real investigation outcomes remain in the six [case reports](../test-cases/). This test harness adds a **fast, honest quality gate** rather than replacing them.
