@@ -6,7 +6,7 @@ A practical, evidence-based lab built on **Wazuh 4.14.10**, **Windows 11**, and 
 
 > **Validation snapshot — 2 December 2026:** **6 custom detection scenarios** passed positive end-to-end tests. **LAB-006** additionally passed **3 negative controls** (threshold, time window, and cross-user grouping). These are **lab-validated detections**, not production-ready signatures.
 
-**Explore:** [Detection matrix](#detection-coverage) · [Architecture](#architecture) · [Evidence highlights](#evidence-highlights) · [Methodology](#detection-engineering-workflow) · [Improvement roadmap](ROADMAP.md)
+**Explore:** [Detection matrix](#detection-coverage) · [Architecture](#architecture) · [Deployment guide](docs/DEPLOYMENT.md) · [Evidence highlights](#evidence-highlights) · [Methodology](#detection-engineering-workflow) · [Improvement roadmap](ROADMAP.md)
 
 ## Detection coverage
 
@@ -82,6 +82,11 @@ wazuh-blue-team-lab/
 ├── ROADMAP.md
 ├── architecture/
 │   └── wazuh-blue-team-architecture.svg
+├── config/
+│   ├── sysmon-minimal.xml
+│   └── wazuh-agent-eventchannels.example.xml
+├── docs/
+│   └── DEPLOYMENT.md
 ├── detections/
 │   └── LAB-001–006 custom Wazuh rules (.xml)
 ├── test-cases/
@@ -92,13 +97,13 @@ wazuh-blue-team-lab/
 
 All six case reports use a consistent, English-first structure: **Objective → Environment and telemetry → Detection logic → Test procedure → Observed results → Visual evidence → Limitations and next steps → Cleanup and evidence handling**. Original rule descriptions and console outputs are preserved where needed for accurate traceability.
 
-Each case report links its rule, steps, observed behavior, screenshots and caveats. **Full environment-as-code reproduction is not yet included**; the minimum Sysmon and agent configurations and automated rule tests are tracked in the [roadmap](ROADMAP.md).
+Each case report links its rule, steps, observed behavior, screenshots and caveats. A [reproduction guide](docs/DEPLOYMENT.md) and **example** [Sysmon](config/sysmon-minimal.xml) / [Windows Wazuh Agent](config/wazuh-agent-eventchannels.example.xml) configurations explain how to rebuild the telemetry path and load the six rules. They are **reference examples, not an export of the running configuration**, and a clean-room deployment has not yet been independently verified. Automated rule tests remain open in the [roadmap](ROADMAP.md).
 
 ## Scope and next improvements
 
 **Completed:** six positive scenarios, LAB-006 positive and negative correlation tests, final disablement of temporary LAB-006 users, and the core evidence set.
 
-**Still open:** stronger negative controls for LAB-001–005, Manager-ingestion confirmation for the LAB-004/`curl.exe` and LAB-005/`schtasks /Query` tests, portable configuration examples, automated validation, and further rule tuning.
+**Still open:** stronger negative controls for LAB-001–005, Manager-ingestion confirmation for the LAB-004/`curl.exe` and LAB-005/`schtasks /Query` tests, clean-room verification of the new deployment examples, automated validation, and further rule tuning.
 
 These rules demonstrate **controlled detection-engineering exercises**. They are **not production-hardened**, and benign activity can match several of them. MITRE ATT&CK references describe the relevant behavior, **not proof of attacker intent**.
 
