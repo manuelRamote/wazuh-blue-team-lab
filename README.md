@@ -1,96 +1,107 @@
 # Wazuh Blue Team Lab
 
-A hands-on SOC and detection engineering lab built with **Wazuh, Windows 11, and Sysmon**. The goal is to investigate endpoint telemetry, validate security detections, and document reproducible defensive use cases.
+**SOC analysis · Blue Team · Detection engineering**
 
-> **Project status:** Infrastructure deployed, Windows agent enrolled, and Sysmon telemetry flowing. Six validated detection scenarios are documented, including failed-logon correlation (LAB-006); additional tuning and negative controls are in progress.
+A practical, evidence-based lab built on **Wazuh 4.14.10**, **Windows 11**, and **Sysmon**. I create controlled endpoint activity, trace its telemetry through the detection pipeline, develop custom Wazuh rules, and verify what does **and does not** trigger an alert.
 
-**[Improvement roadmap / Plan de mejora](ROADMAP.md)** — prioritized tasks, acceptance criteria and current progress.
+> **Validation snapshot — 2 December 2026:** **6 custom detection scenarios** passed positive end-to-end tests. **LAB-006** additionally passed **3 negative controls** (threshold, time window, and cross-user grouping). These are **lab-validated detections**, not production-ready signatures.
 
-## Lab architecture
+**Explore:** [Detection matrix](#detection-coverage) · [Architecture](#architecture) · [Evidence highlights](#evidence-highlights) · [Methodology](#detection-engineering-workflow) · [Improvement roadmap](ROADMAP.md)
 
-[![Wazuh Blue Team Lab — Architecture](architecture/wazuh-blue-team-architecture.svg)](architecture/wazuh-blue-team-architecture.svg)
+## Detection coverage
 
-**[View full-size architecture diagram](architecture/wazuh-blue-team-architecture.svg)** · **[Download SVG](architecture/wazuh-blue-team-architecture.svg)**
+| Lab | Detection and source | Custom rule / level | MITRE ATT&CK | Verified outcome | Technical details |
+|---|---|---|---|---|---|
+| **LAB-001** | `whoami.exe` execution · Sysmon **1** | [`100120`](detections/LAB-001-whoami.xml) / **5** | — | Process event and custom Wazuh alert confirmed | [Case + evidence](test-cases/LAB-001-whoami.md) |
+| **LAB-002** | PowerShell `-EncodedCommand` · Sysmon **1** | [`100121`](detections/LAB-002-powershell.xml) / **7** | [T1059.001](https://attack.mitre.org/techniques/T1059/001/) | Benign encoded command detected end to end | [Case + evidence](test-cases/LAB-002-powershell.md) |
+| **LAB-003** | Run / RunOnce registry values · Sysmon **13** | [`100122`](detections/LAB-003-runkeys.xml) / **8** | [T1547.001](https://attack.mitre.org/techniques/T1547/001/) | Run and RunOnce changes independently confirmed | [Case + evidence](test-cases/LAB-003-runkeys.md) |
+| **LAB-004** | PowerShell TCP connection to lab HTTPS service · Sysmon **3** | [`100123`](detections/LAB-004-network.xml) / **6** | — | PowerShell alert confirmed; `curl.exe` did not match custom rule* | [Case + evidence](test-cases/LAB-004-network.md) |
+| **LAB-005** | `schtasks.exe /Create` · Sysmon **1** | [`100124`](detections/LAB-005-scheduled-tasks.xml) / **8** | [T1053.005](https://attack.mitre.org/techniques/T1053/005/) | Creation command detected; `/Query` did not match custom rule* | [Case + evidence](test-cases/LAB-005-scheduled-tasks.md) |
+| **LAB-006** | Failed Windows logons · Security **4625** | [`100150`](detections/LAB-006-failed-logon-correlation.xml) / **10** | [T1110](https://attack.mitre.org/techniques/T1110/) | 5 failures / 60 s correlated by target username; **3 negative controls** passed | [Full report + screenshots](test-cases/LAB-006-failed-logons.md) |
 
-**Telemetry paths:** Sysmon (LAB-001–005) or Windows Security (LAB-006) → Wazuh Agent → Wazuh Manager → Filebeat → Indexer → Dashboard.
+*For LAB-004 and LAB-005, the negative process/command events were seen locally in Sysmon and no matching custom alert was observed. **Independent Manager-side ingestion for those particular negative events is not yet established.** This remains an open validation task, not a fully confirmed negative-control pipeline.*
 
-The two virtual machines run on **Oracle VirtualBox** and communicate through a private **Host-only** network. The analyst accesses the Dashboard over HTTPS from the host. A separate NAT adapter may be enabled temporarily for downloads and updates, then disabled for isolated testing.
+A dash (—) means no ATT&CK technique was deliberately assigned. In particular, a benign `whoami.exe` execution or HTTPS connection is not, by itself, malicious activity.
 
-## Implemented and verified
+## Architecture
 
-- [x] Wazuh Manager, Indexer, Filebeat, and Dashboard installed and operational.
-- [x] HTTPS access to Wazuh Dashboard.
-- [x] Windows 11 Enterprise LTSC evaluation VM deployed.
-- [x] Windows Wazuh Agent enrolled and visible as **active** (agent ID `001`).
-- [x] Sysmon installed and collecting Windows process creation events (Event ID `1`).
-- [x] Sysmon Operational channel configured in the Wazuh Agent.
-- [x] Wazuh Threat Hunting displays alerts from the Windows agent and the Sysmon channel.
-- [x] Local `whoami.exe` process creation confirmed in Sysmon.
-- [x] Custom `whoami.exe` detection tested end-to-end (LAB-001, rule `100120`, level 5).
-- [x] LAB-002: PowerShell `-EncodedCommand` detection validated (rule `100121`, level 7, MITRE T1059.001).
-- [x] LAB-003: Registry Run key modification detected with Sysmon Event ID 13 (rule `100122`, level 8).
-- [x] LAB-003: RunOnce registry value modification independently validated with rule `100122`.
-- [ ] Add negative-control tests and broader edge-case coverage.
-- [x] Investigation write-ups and screenshot evidence for LAB-001 through LAB-005.
-- [x] LAB-004: Sysmon Event ID 3 PowerShell connection detected (rule `100123`, level 6); curl.exe negative control observed in Sysmon.
-- [x] LAB-005: Scheduled task creation command detected (Sysmon Event ID 1, rule `100124`, level 8); `/Query` negative control recorded by Sysmon.
-- [x] LAB-006: Windows Security 4625 authentication failures correlated by custom Wazuh rule `100150` (level 10, MITRE T1110); positive test validated on 2026-12-01.
-- [x] LAB-006: Four original lab screenshots uploaded to `evidence/` and embedded in the case report.
-- [x] LAB-006: Four additional Wazuh Dashboard screenshots for temporal-window and cross-user negative controls embedded in the case report.
-- [x] LAB-006: Independent negative tests for count threshold (4 failures), timeframe (5 failures separated >60 s), and cross-user grouping (2+3 failures).
-- [ ] Detection tuning and broader coverage.
+[![Wazuh Blue Team Lab — Sysmon and Windows Security telemetry architecture](architecture/wazuh-blue-team-architecture.svg)](architecture/wazuh-blue-team-architecture.svg)
 
-## Initial telemetry validation
+[Open the architecture as SVG](architecture/wazuh-blue-team-architecture.svg)
 
-**Source:** `Microsoft-Windows-Sysmon/Operational`
+**Two distinct Windows telemetry sources:**
 
-**Agent:** `Win11-SOC-LAB`
+- **`Microsoft-Windows-Sysmon/Operational`** — Event IDs **1** (process creation), **3** (network connection), and **13** (registry value set), used by LAB-001–005.
+- **`Security`** — Windows Event ID **4625** (failed logon), used by LAB-006. Wazuh base rule `60122` supplies the source alerts for custom correlation rule `100150`.
 
-**Event:** Sysmon Event ID `1` (process creation). Running `whoami.exe` produces a local process creation record with executable path, command line, and user context.
+Both event channels are collected by the **Wazuh Agent**, sent over the isolated **VirtualBox Host-only network** to the **Wazuh Manager** (agent communications on **TCP 1514**), and evaluated against built-in and custom rules. **Filebeat** forwards alerts to the **Wazuh Indexer**; the **Dashboard** exposes indexed detections to the analyst via HTTPS (**TCP 443**).
 
-Wazuh also shows alerts originating from the Windows agent and Sysmon channel. **A local Sysmon event does not automatically imply a Wazuh alert:** a matching detection rule and the alerting threshold are required.
+### Lab environment
 
-## Repository structure
+| Component | Configuration used |
+|---|---|
+| Hypervisor / network | Oracle VirtualBox · two VMs · private Host-only network |
+| Monitored endpoint | Windows 11 Enterprise LTSC 2024 Evaluation · `Win11-SOC-LAB` |
+| Endpoint telemetry | Sysmon **15.22** · Windows Security Event Log |
+| Windows collector | Wazuh Agent **4.14.10** · agent ID `001` |
+| SOC server | Ubuntu Server · `SOC-Wazuh-Server` |
+| Detection and UI | Wazuh Manager, Indexer, Dashboard **4.14.10** |
+| Alert shipping | Filebeat **7.10.2** |
 
-```text
-wazuh-blue-team-lab/
-├── README.md
-├── detections/      # XML detection rules (LAB-001–LAB-006)
-├── test-cases/      # Reproducible procedures and investigation notes
-└── evidence/        # Sanitized screenshots and event details
-```
+The Wazuh services run together on the Ubuntu VM in an **all-in-one lab deployment**. NAT may be enabled temporarily for updates; the documented detection scenarios use the Host-only network. The LAB-004 destination is a **lab-specific address**, not a universal indicator of compromise.
 
-Architecture diagrams and deployment notes can be added as separate folders as the project develops.
+## Evidence highlights
+
+The repository includes screenshots of the **original telemetry, detections, and negative controls**, linked from each case report. A few useful entry points:
+
+| Investigation | What the evidence demonstrates |
+|---|---|
+| [LAB-002 — PowerShell alert](evidence/LAB-002-threat-hunting-overview.png) | EncodedCommand activity visible in Wazuh Threat Hunting |
+| [LAB-003 — Run-key detection](evidence/LAB-003-rule-alert-output-sanitized.png) | Custom registry-persistence rule matched in Manager output |
+| [LAB-006 — Positive correlation](evidence/LAB-006-wazuh-100150.png) | Custom level-10 alert `100150` after repeated failed logons |
+| [LAB-006 — Threshold negative](evidence/LAB-006-negative-4-attempts-no-100150.png) | Four failures did not produce rule `100150` |
+| [LAB-006 — Time-window negative](evidence/LAB-006-time-window-60122-5-events.png) · [No correlation](evidence/LAB-006-time-window-100150-zero-hits.png) | Five individual failures spaced over 60 s apart; no `100150` |
+| [LAB-006 — Cross-user negative](evidence/LAB-006-cross-user-60122-5-events.png) · [No correlation](evidence/LAB-006-cross-user-100150-zero-hits.png) | Five failures split 2+3 across two users; no cross-user alert |
+
+**LAB-006 correlation:** `frequency="5"` + `timeframe="60"` + `same_field=win.eventdata.targetUserName`. The positive result and the three distinct negative scenarios were checked in Windows, Wazuh Manager and/or Dashboard. The two temporary Windows test accounts were subsequently **disabled and verified**.
 
 ## Detection engineering workflow
 
-1. **Generate** a controlled event on the isolated endpoint.
-2. **Validate** the original Windows / Sysmon event.
-3. **Ingest** the event through Wazuh Agent and Manager.
-4. **Detect** it with a documented, testable Wazuh rule.
-5. **Investigate** the alert, recording process lineage, command line, and context.
-6. **Tune** for false positives and publish sanitized evidence.
+1. **Design a hypothesis** — specify data source, event, matching conditions and expected false positives.
+2. **Generate controlled activity** — use benign commands and test accounts only inside the isolated lab.
+3. **Verify source telemetry** — inspect the Windows Security or Sysmon event before relying on an alert.
+4. **Validate in Wazuh** — check the rule ID, severity, context, MITRE mapping where appropriate, and actual detection.
+5. **Run negative controls** — test counts, timeframes, identity boundaries or alternative commands without assuming an empty alert search proves successful ingestion.
+6. **Document and clean up** — keep sanitized evidence, note coverage limits, and remove or disable temporary artifacts.
 
-## Security notes
+## Repository layout
 
-This is a **defensive, isolated lab**. Do not commit credentials, private keys, `client.keys`, raw configuration archives, authentication tokens, or unredacted infrastructure details. All test activity should remain within authorized lab systems.
+~~~text
+wazuh-blue-team-lab/
+├── README.md
+├── ROADMAP.md
+├── architecture/
+│   └── wazuh-blue-team-architecture.svg
+├── detections/
+│   └── LAB-001–006 custom Wazuh rules (.xml)
+├── test-cases/
+│   └── LAB-001–006 technical reports (.md)
+└── evidence/
+    └── curated screenshots and selected event findings
+~~~
 
-## Validated detections
+Each case report links its rule, steps, observed behavior, screenshots and caveats. **Full environment-as-code reproduction is not yet included**; the minimum Sysmon and agent configurations and automated rule tests are tracked in the [roadmap](ROADMAP.md).
 
-**LAB-001 — whoami.exe process creation:** [Detection rule](detections/LAB-001-whoami.xml) · [Test case and investigation notes](test-cases/LAB-001-whoami.md). Validated end-to-end on 2026-11-27 (rule `100120`, alert level 5).
+## Scope and next improvements
 
-**LAB-002 — PowerShell EncodedCommand:** [Detection rule](detections/LAB-002-powershell.xml) · [Test case and investigation notes](test-cases/LAB-002-powershell.md). Validated end-to-end on 2026-11-27 (rule `100121`, alert level 7, MITRE ATT&CK `T1059.001`).
+**Completed:** six positive scenarios, LAB-006 positive and negative correlation tests, final disablement of temporary LAB-006 users, and the core evidence set.
 
+**Still open:** stronger negative controls for LAB-001–005, Manager-ingestion confirmation for the LAB-004/`curl.exe` and LAB-005/`schtasks /Query` tests, portable configuration examples, automated validation, and further rule tuning.
 
-**LAB-003 — Windows Run-key persistence:** [Detection rule](detections/LAB-003-runkeys.xml) · [Test case and investigation notes](test-cases/LAB-003-runkeys.md). Verified with Windows Run value `WazuhLab003Regex` on 2026-12-01 (rule `100122`, level 8, MITRE ATT&CK `T1547.001`). Run and RunOnce both validated on 2026-12-01.
+These rules demonstrate **controlled detection-engineering exercises**. They are **not production-hardened**, and benign activity can match several of them. MITRE ATT&CK references describe the relevant behavior, **not proof of attacker intent**.
 
-**LAB-004 — Process-aware network connection:** [Detection rule](detections/LAB-004-network.xml) · [Test case and visual evidence](test-cases/LAB-004-network.md). Sysmon Event ID `3`, rule `100123`, level `6`. Positive PowerShell alert confirmed; negative curl.exe test showed no matching custom alert in the Manager query. Manager-side ingestion for curl remains to be verified for full coverage.
+## Security and disclosure
 
-**LAB-005 — Scheduled Task Creation:** [Detection rule](detections/LAB-005-scheduled-tasks.xml) · [Test case and visual evidence](test-cases/LAB-005-scheduled-tasks.md). Sysmon Event ID `1`, rule `100124`, severity `8`, ATT&CK `T1053.005`. A `schtasks.exe /Create` alert was confirmed in Wazuh Dashboard. A `/Query` test was observed in Sysmon and produced no matching `100124` alert; Manager-side ingestion for that negative event has not been independently confirmed. Task absence checked on 2026-12-01: no `WazuhLab005` task returned by `Get-ScheduledTask`.
+This lab is defensive and operates in an authorized test environment. Do **not** commit credentials, private keys, `client.keys`, raw unredacted logs, certificates, authentication tokens or VM images. Review the screenshots and infrastructure identifiers before considering public repository visibility.
 
-**LAB-006 — Failed Logon Correlation / Possible Brute Force:** [Custom rule XML](detections/LAB-006-failed-logon-correlation.xml) · [Test case, findings and limitations](test-cases/LAB-006-failed-logons.md). Windows Security Event ID `4625`, Wazuh base rule `60122` (level 5), custom correlation rule `100150` (level 10, ATT&CK `T1110`), five simulated failures within 60 seconds. Positive correlation observed on 2026-12-01 at 19:05:55; four screenshot evidences linked in the report; four-attempt negative control validated and evidenced, and historical JSON verifies `targetUserName = WazuhLab006`; temporal-window negative control validated on 2026-12-02 (5×4625, 5×60122, 0×100150); cross-user negative control validated on 2026-12-02 (2+3 failures, 5×60122, 0×100150). Both temporary lab accounts were disabled and verified as `Enabled=False` on 2026-12-02. Four Wazuh Dashboard screenshots for the latest temporal and cross-user negative controls are now in `evidence/` and embedded in the case report.
-
-**Next milestone:** LAB-006 functional verification, four negative-control Dashboard screenshots, and temporary-account cleanup are complete. Optionally add the final cleanup screenshot; continue M03 controls for LAB-001–005 and portfolio improvements M04–M07. LAB-003 Run/RunOnce is clean in the inspected HKCU, LAB-005 task is absent, and Wazuh archive settings are off.
-
----
-*Work in progress — portfolio project focused on SOC analysis, threat hunting, and detection engineering.*
+**[Track remaining work in ROADMAP.md](ROADMAP.md)**.
