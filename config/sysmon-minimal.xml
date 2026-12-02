@@ -4,6 +4,9 @@
 
   Lab-only settings. This is a reconstructed configuration example based on
   observed test requirements; it is NOT a byte-for-byte export from the VM.
+  Read-only Sysmon.exe -c output on 2026-12-02 verified the main active
+  filters (schema 4.82, SHA256, ProcessCreate, NetworkConnect and Run/RunOnce)
+  agree with this reference, without proving identical source files.
 
   ProcessCreate (ID 1) -> LAB-001, LAB-002, LAB-005
   RegistryEvent (ID 13) -> LAB-003 Run and RunOnce values
