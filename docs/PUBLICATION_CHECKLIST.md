@@ -1,0 +1,50 @@
+# Pre-publication review — Wazuh Blue Team Lab
+
+This repository is a **defensive, authorized training lab**, not a production deployment. This checklist must be completed **before changing repository visibility from private to public**.
+
+## Current review — 2026-12-02
+
+- [x] Reviewed **23 current text/source files** (Markdown, Python, XML, JSON and YAML) for obvious credential patterns, access keys, private keys, common authentication tokens and email addresses. No clear credential exposure found. The PowerShell `$password = Read-Host ... -AsSecureString` example is interactive, not a stored password.
+- [x] Reviewed **32 currently committed PNGs** in `evidence/` visually. They show lab-host identifiers, Wazuh metadata and private `192.168.56.x` addressing; no obvious plaintext credentials or personal identifiers were observed. Cropping/blurred areas on screenshots do not prove that the *original image version* was never committed earlier.
+- [x] Added repository [`.gitignore`](../.gitignore) for private keys, real `ossec.conf`, `client.keys`, raw logs, captures, VM images, backup files, local secrets and scratch material.
+- [x] Kept source config examples clearly labeled as examples, with no real enrollment keys or server passwords.
+- [ ] **Audit all commit history**, including renamed/removed files and prior versions of screenshots. This is a prerequisite before publishing; the review above covers only current `main` files.
+- [ ] Add a short repository **description** and useful **topics** in GitHub's About panel.
+- [ ] Choose whether to add a code **license**. Publishing as public does *not* automatically grant a license to reuse code; a license is optional.
+- [ ] Confirm the repository owner is comfortable disclosing lab-specific hostnames and private `192.168.56.x` addresses.
+- [ ] Change visibility to **public** in GitHub settings, then confirm the repository can be viewed while signed out.
+
+## Fast local history inspection (GitHub Desktop)
+
+On the local clone in GitHub Desktop, use **Repository → Open in Command Prompt / Terminal**. In the clone root, run:
+
+~~~powershell
+git status --short
+
+# List suspicious filenames across ALL reachable history,
+# not just the current checkout (review any result before publishing).
+git rev-list --objects --all |
+  Select-String -Pattern '(?i)(client\.keys|\.env|ossec\.conf$|private|secret|password|token|key\.pem|\.pfx|\.p12|\.kdbx|\.evtx|\.pcap|\.vdi|\.vmdk|\.ova|\.zip|\.pdf)'
+~~~
+
+**Interpretation:** empty output for the suspicious-file name check is encouraging but does **not** prove secret-free commit history. It searches names only, not bytes or Git diffs. Review earlier versions of screenshots and configuration files, especially if unsanitized sources were ever committed. If an automated local secret scanner such as Gitleaks is available, run its **full Git-history scan with redacted output** as an additional independent check. **Do not paste any detected secrets into tickets, chat or commits.**
+
+If a credential was ever committed, **rotate/revoke it before publication**, and follow [GitHub's sensitive-data removal guidance](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository). A new `.gitignore` or deletion in the latest commit **does not remove old history**.
+
+## Suggested repository metadata
+
+**Description:** `Hands-on Wazuh Blue Team and Detection Engineering lab: six Sysmon/Windows Security detections, MITRE ATT&CK mapping, evidence, and automated rule checks.`
+
+**Topics:** `wazuh`, `blue-team`, `soc`, `detection-engineering`, `sysmon`, `windows-security`, `mitre-attack`, `cybersecurity-lab`.
+
+**License:** decide intentionally. For a code reuse-friendly educational repo, MIT is a common option. If the goal is solely to showcase work and not grant rights to reuse, leaving it unlicensed is possible; GitHub can still display it publicly. This is the author's decision.
+
+## Publish from GitHub
+
+After the history review: repository **Settings → General → Danger Zone → Change repository visibility → Public**, following GitHub's confirmation prompts. [GitHub visibility documentation](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/managing-repository-settings/setting-repository-visibility).
+
+Changing visibility exposes repository contents **and their Git history**. Do not equate public readability with permission to access the live Wazuh server; keep the manager behind private networking.
+
+## M03 can remain open at publication
+
+The lab's six **positive** detections are documented and LAB-006 has three verified negative controls. The remaining M03 negative controls for LAB-001 through LAB-005 are **quality enhancements** and must be accurately labeled **pending** until source telemetry and alert results have been checked. Do not claim production-ready detection coverage.
