@@ -30,7 +30,7 @@
   - LAB-003: introducir una modificación de registro fuera de Run/RunOnce, sin alerta 100122.
   - LAB-004: verificar recepción por Manager del evento de `curl.exe` usado como control negativo.
   - LAB-005: verificar recepción por Manager del evento `schtasks /Query` y ausencia de regla 100124.
-  - LAB-006: cuatro fallos en 60 s (**2026-12-01: validado; 4 eventos Windows 4625 + 4 alertas Wazuh 60122 + 0 alertas 100150 dentro del rango relativo comprobado; captura negativa subida y vinculada en el informe**); cinco fallos entre dos usuarios; cinco fallos fuera de ventana; **`targetUserName` real verificado el 2026-12-02 en histórico JSON (`WazuhLab006`, Event ID 4625, regla 100150)**.
+  - LAB-006: cuatro fallos en 60 s (**2026-12-01: validado; 4 eventos Windows 4625 + 4 alertas Wazuh 60122 + 0 alertas 100150 dentro del rango relativo comprobado; captura negativa subida y vinculada en el informe**); cinco fallos entre dos usuarios; **cinco fallos fuera de ventana validados el 2026-12-02 (5 eventos Windows 4625, 5 alertas Wazuh 60122, 0 alertas 100150; capturas pendientes de subir)**; **`targetUserName` real verificado el 2026-12-02 en histórico JSON (`WazuhLab006`, Event ID 4625, regla 100150)**.
   - **Criterio de aceptación:** resultados positivos y negativos trazables, con explicaciones de posibles falsos positivos y límites de cobertura.
 
 - [ ] **M04 — Publicar configuración reproducible y saneada.**
@@ -74,4 +74,6 @@
 
 | 2026-12-02 | M03/LAB-006: verificación histórica del evento 100150 y del campo `data.win.eventdata.targetUserName = WazuhLab006` | Completada para el evento observado; pendiente comprobar aislamiento entre usuarios |
 
-> **Siguiente paso:** M03/LAB-006 (cinco fallos separados >60 s; luego dos usuarios). M02 se cerrará tras deshabilitar la cuenta de laboratorio.
+| 2026-12-02 | M03/LAB-006: cinco intentos separados 73–81 s, cinco 4625, cinco 60122 y ninguna 100150 en el histórico UTC revisado | Control negativo temporal validado; captura aún no subida |
+
+> **Siguiente paso:** M03/LAB-006 (control negativo de correlación entre dos usuarios). M02 se cerrará tras deshabilitar las cuentas de laboratorio.
