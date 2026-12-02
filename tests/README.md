@@ -1,0 +1,68 @@
+# M05 — Automated detection rule checks
+
+These tests make the six Wazuh rule files **reviewable and regression-testable without a running SIEM**.
+
+> **Important:** The Python suite checks rule metadata, duplicate IDs and a limited subset of the declared PCRE2 expressions using Python's standard-library regex engine. The LAB-006 correlation tests use an **illustrative sliding-window model**, not the Wazuh correlation engine. **Passing tests does NOT prove that a Windows event is decoded, routed to the correct parent rule, or detected by Wazuh.**
+
+## Run locally (Python 3.11+, standard library only)
+
+From the repository root:
+
+~~~bash
+python -m unittest discover -s tests -v
+~~~
+
+No Wazuh installation, credentials, Windows machine or pip packages are needed.
+
+The same command is configured in [.github/workflows/validate-detections.yml](../.github/workflows/validate-detections.yml), triggered for changes to \`detections/\` and \`tests/\` and available through **Actions → Validate Wazuh lab rule contracts → Run workflow**.
+
+**CI status:** The workflow file being present in GitHub is not evidence that an Actions run succeeded. Look for an actual successful run in the repository's Actions tab before claiming CI was validated.
+
+## What is covered
+
+| Category | Automated assertion |
+|---|---|
+| XML integrity | Each detection file parses as XML and declares one \`<rule>\` inside a \`<group>\` |
+| Identity | Six expected custom rule IDs (\`100120\`–\`100124\`, \`100150\`) are unique |
+| Severity / chaining | Rule levels and \`if_sid\` or \`if_matched_sid\` match the committed specifications |
+| Field contracts | Every \`<field type="pcre2">\` condition is evaluated against synthetic event values |
+| Positive/negative examples | Synthetic matching and non-matching conditions for LAB-001–005 |
+| Correlation shape | LAB-006 \`frequency=5\`, \`timeframe=60\`, grouping by \`win.eventdata.targetUserName\` |
+| Correlation model | Positive five events, negative four events, separated events, mixed usernames, mixed agents and incorrect parent SID |
+
+**Current fixture set:** 24 synthetic field-condition cases for LAB-001–005 plus six simplified LAB-006 sequence scenarios, stored in [fixtures/synthetic_cases.json](fixtures/synthetic_cases.json).
+
+All fixture names and host/user strings are **invented demonstration data** or deliberately generic lab identifiers. They are **not exports of raw Security/Sysmon logs**. There are no passwords, security IDs, API tokens, client keys or real user identifiers in the fixtures.
+
+### Important limitations
+
+- Python \`re\` is **not PCRE2**. The expressions used by these five current rules are within the subset that Python can evaluate, but future PCRE2 features may require a dedicated PCRE2 runner. Do not extend these tests blindly.
+- \`parent_sid\` in fixtures is **assumed**. The suite does not emulate Wazuh decoders, built-in parent rules, agent configuration, pre-decoding, or rule precedence.
+- LAB-006's temporal tests run on **fabricated numeric timestamps**. Wazuh's session state, clock behavior, log collection delay, base-alert history and alert precedence are **not** emulated.
+- The standalone JSON fixtures are **not directly compatible** with Wazuh \`eventchannel\` raw-log input. Do not pipe them to \`wazuh-logtest\` and claim a real alert.
+- Only committed \`detections/*.xml\` is scanned. A real Manager may also have rules in \`local_rules.xml\`; the original lab checked them separately with \`wazuh-analysisd -t\`.
+
+## Wazuh-native test: separate verification (not executed yet for M05)
+
+The original lab already showed true positive alerts for LAB-001–006 in Wazuh Dashboard/Manager and negative controls for LAB-006. However, **the synthetic fixtures have not been independently replayed through \`wazuh-logtest\`**.
+
+To add a real engine-level regression check later, work **on the existing Ubuntu Wazuh Manager** without editing rules or restarting services:
+
+1. Verify ruleset health: \`sudo /var/ossec/bin/wazuh-analysisd -t\` and confirm exit status \`0\`.
+2. Run \`sudo /var/ossec/bin/wazuh-logtest -v\`. This opens an interactive **sandbox** for rule testing; it is not the same as sending traffic from a Windows endpoint.
+3. Obtain a suitable **raw source log line in the exact format received by Wazuh** from a previously approved local lab test. Check whether a raw event is available; **an \`alerts.json\` alert document is not automatically equivalent to the original input**. Do not enable all-event archiving on a shared system merely to make test samples.
+4. Paste the raw event into the interactive tool. Inspect **Phase 2** for the decoded fields and **Phase 3** for the resulting rule ID and level. For one simple case, start with LAB-001 positive \`100120\`; then a benign unrelated executable from the same raw format as a negative control.
+5. For correlation rules, keep the same \`wazuh-logtest\` session while feeding the sequence; starting a new session resets history. Record matched rule IDs, decoder and evidence in a sanitized report.
+6. If the raw Windows event is not available in a form accepted by logtest, document the blocker rather than fabricating a replay result.
+
+Official references: [Wazuh testing decoders and rules](https://documentation.wazuh.com/current/user-manual/ruleset/testing.html), [wazuh-logtest CLI](https://documentation.wazuh.com/current/user-manual/reference/tools/wazuh-logtest.html), [ruleset XML syntax and same_field](https://documentation.wazuh.com/current/user-manual/ruleset/ruleset-xml-syntax/rules.html).
+
+## Validation checklist before claiming M05 complete
+
+- [x] Static XML/metadata and synthetic test suite committed.
+- [x] Positive and negative fixtures written for multiple custom rules.
+- [x] CI workflow configured for code changes.
+- [ ] **Confirm actual Python suite execution**, locally or in a successful GitHub Actions run.
+- [ ] **Confirm at least one Wazuh-native positive + negative logtest case** using a suitable raw log line, or explicitly retain this as a separate future integration test if accepting M05 as a static-test milestone.
+
+Real investigation outcomes remain in the six [case reports](../test-cases/). This test harness adds a **fast, honest quality gate** rather than replacing them.
