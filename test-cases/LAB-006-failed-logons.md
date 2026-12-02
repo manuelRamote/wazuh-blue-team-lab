@@ -1,6 +1,6 @@
 # LAB-006 — Correlación de intentos fallidos de inicio de sesión (Windows 4625 + Wazuh)
 
-**Estado:** Detección end-to-end **validada el 2026-12-01**. Se observaron cinco fallos de autenticación controlados y una alerta de correlación personalizada `100150` (nivel 10) en Wazuh Dashboard. También está validado el control negativo de cuatro fallos consecutivos sin correlación (2026-12-01), y se ha contrastado el campo `targetUserName` del evento `100150` en el histórico JSON (2026-12-02). También está validado el control negativo de cinco fallos separados por más de 60 segundos (2026-12-02). El control negativo de mezcla entre dos usuarios se validó el 2026-12-02 (2+3 fallos, cero alertas 100150). Quedan pendientes limpiar las cuentas temporales, subir la captura de esta prueba y realizar ajustes adicionales para escenarios productivos.
+**Estado:** Detección end-to-end **validada el 2026-12-01**. Se observaron cinco fallos de autenticación controlados y una alerta de correlación personalizada `100150` (nivel 10) en Wazuh Dashboard. También está validado el control negativo de cuatro fallos consecutivos sin correlación (2026-12-01), y se ha contrastado el campo `targetUserName` del evento `100150` en el histórico JSON (2026-12-02). También está validado el control negativo de cinco fallos separados por más de 60 segundos (2026-12-02). El control negativo de mezcla entre dos usuarios se validó el 2026-12-02 (2+3 fallos, cero alertas 100150). La limpieza de ambas cuentas temporales se verificó el 2026-12-02 (`Enabled=False` en las dos). La batería funcional de pruebas del LAB-006 está completada; quedan pendientes incorporar capturas de las pruebas recientes al repositorio y realizar ajustes adicionales para escenarios productivos.
 
 ## Objetivo
 
@@ -124,7 +124,7 @@ Se localizó el histórico sin comprimir `/var/ossec/logs/alerts/2026/Dec/ossec-
 {"timestamp":"2026-12-01T18:05:55.302+0000","agent":"Win11-SOC-LAB","rule_id":"100150","usuario":"WazuhLab006","evento":"4625"}
 ```
 
-**Conclusión limitada:** se confirma que el evento de correlación almacenado contiene `targetUserName = WazuhLab006`, procede de un evento `4625` y corresponde al agente `Win11-SOC-LAB`. No demuestra por sí solo aislamiento de la correlación entre varias cuentas, por lo que la prueba con dos usuarios continúa pendiente.
+**Conclusión limitada:** se confirma que el evento de correlación almacenado contiene `targetUserName = WazuhLab006`, procede de un evento `4625` y corresponde al agente `Win11-SOC-LAB`. No demuestra por sí solo aislamiento de la correlación entre varias cuentas; este comportamiento se validó posteriormente mediante una prueba negativa específica con dos usuarios (2+3 fallos).
 
 ## Control negativo validado — dos usuarios dentro de 60 segundos (2026-12-02)
 
@@ -217,9 +217,9 @@ Disable-LocalUser -Name "WazuhLab007"
 Get-LocalUser -Name "WazuhLab006", "WazuhLab007" | Select-Object Name, Enabled
 ```
 
-Esta limpieza está **pendiente de ejecución y confirmación por el usuario**; no se afirma todavía que ninguna cuenta haya sido deshabilitada.
+**Limpieza verificada (2026-12-02):** se ejecutaron `Disable-LocalUser -Name "WazuhLab006"` y `Disable-LocalUser -Name "WazuhLab007"`. La consulta posterior `Get-LocalUser -Name "WazuhLab006", "WazuhLab007" | Select-Object Name, Enabled` mostró **`Enabled=False` para ambas**. Las cuentas no fueron eliminadas, sino deshabilitadas; la captura real está disponible en la conversación original y queda pendiente su incorporación a `evidence/`.
 
-**Estado comprobado (2026-12-01):** `Get-LocalUser` devolvió `WazuhLab006`, `Enabled=True`, descripción `Usuario de pruebas para laboratorio Wazuh`. Se conservó habilitada durante los controles del punto M03 del [plan de mejora](../ROADMAP.md); también se creó `WazuhLab007`, inicialmente habilitada, para el ensayo cruzado del 2026-12-02. **Pendiente:** confirmar la deshabilitación de ambas cuentas. No se ha afirmado aún que estén deshabilitadas.
+**Estado comprobado (2026-12-01):** `Get-LocalUser` devolvió `WazuhLab006`, `Enabled=True`, descripción `Usuario de pruebas para laboratorio Wazuh`. Se conservó habilitada durante los controles del punto M03 del [plan de mejora](../ROADMAP.md); también se creó `WazuhLab007`, inicialmente habilitada, para el ensayo cruzado del 2026-12-02. **Cierre confirmado:** ambas cuentas se deshabilitaron el 2026-12-02 y se comprobó su estado `False`.
 
 ## Posibles mejoras
 
