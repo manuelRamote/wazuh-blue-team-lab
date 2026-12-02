@@ -37,6 +37,8 @@
   - Añadir configuración mínima de Sysmon que permita reproducir los Event ID 1, 3 y 13 utilizados en los laboratorios.
   - Documentar Wazuh Agent (canales Security y Sysmon), despliegue de reglas y versiones, puertos y validación `wazuh-analysisd -t`.
   - Aclarar los pasos que requieren privilegios y los efectos sobre Windows (registro, tarea programada, cuentas).
+  - **Avance 2026-12-02:** añadidos [`config/sysmon-minimal.xml`](config/sysmon-minimal.xml) (IDs 1/3/13 y destino de red del lab), [`config/wazuh-agent-eventchannels.example.xml`](config/wazuh-agent-eventchannels.example.xml) (canales Sysmon y Security 4625), y [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) (VMs, versiones, puertos, prerequisitos, instalación en VM nueva, reglas, verificación, seguridad y limpieza). Los XML son **ejemplos de referencia**, no copias byte a byte del entorno actual.
+  - **Pendiente de aceptación:** probar el procedimiento en una VM nueva o confirmar manualmente que la configuración documentada reproduce las seis alertas; una verificación estática de archivos no demuestra la reproducción end-to-end.
   - **Criterio de aceptación:** otro analista puede reconstruir el flujo de telemetría y generar las detecciones en un entorno autorizado sin depender del historial de chat.
 
 - [ ] **M05 — Incorporar tests reproducibles de reglas.**
@@ -86,4 +88,6 @@
 
 | 2026-12-02 | M06: seis informes homogeneizados en inglés y ocho secciones comunes; LAB-006 traducido conservando los hallazgos; 45 enlaces y 32 evidencias comprobados sin rutas locales rotas | **M06 completado** |
 
-> **Siguiente paso:** continuar M03 con los controles negativos pendientes de LAB-001 a LAB-005 o M04 con la configuración reproducible de Sysmon/Wazuh. M07 (revisión de secretos y publicación) sigue pendiente.
+| 2026-12-02 | M04: creada guía de despliegue con configuración de Sysmon 1/3/13, canales Wazuh Sysmon/Security 4625, despliegue de reglas, versiones, puertos y limpieza | Documentación preparada; **pendiente validación end-to-end de un entorno nuevo** |
+
+> **Siguiente paso:** validar de forma no destructiva en el laboratorio los canales de eventos y el Sysmon aplicado; una recreación completa en nuevas VMs sería la aceptación definitiva de M04. M03, M05 y M07 siguen pendientes.
