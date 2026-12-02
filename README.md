@@ -115,10 +115,10 @@ These rules demonstrate **controlled detection-engineering exercises**. They are
 
 ## Security and disclosure
 
-This lab is defensive and operates in an authorized test environment. Do **not** commit credentials, private keys, `client.keys`, raw unredacted logs, certificates, authentication tokens or VM images. Review the screenshots and infrastructure identifiers before considering public repository visibility.
+This **public** repository documents defensive exercises performed in an authorized test environment. Do **not** commit credentials, private keys, `client.keys`, raw unredacted logs, certificates, authentication tokens or VM images. The screenshots display lab-specific hostnames and private network addresses.
 
 **License:** [MIT](LICENSE), copyright © 2026 manuelRamote. The rules, examples and documentation are provided for authorized defensive research and education. Third-party products and trademarks referenced in screenshots remain the property of their respective owners.
 
-**Before changing repository visibility:** consult the [pre-publication safety and history checklist](docs/PUBLICATION_CHECKLIST.md). Current source files and screenshots were reviewed and historical filename/diff checks completed; two initial, non-rendering LAB-001 image versions could not be visually audited. Review that residual risk before publishing.
+**Publication review:** the [security and history checklist](docs/PUBLICATION_CHECKLIST.md) documents the review performed before this repository became public on **2026-12-02**. Current source files and screenshots were checked, historical filename/diff pattern checks were completed, and the limitations of checking the oldest LAB-001 image blobs are disclosed. The checklist is a record of due diligence, **not a certification that every historical object is secret-free**.
 
 **[Track remaining work in ROADMAP.md](ROADMAP.md)**.
