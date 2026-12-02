@@ -262,6 +262,6 @@ Get-LocalUser -Name "WazuhLab006", "WazuhLab007" | Select-Object Name, Enabled
 
 The earlier `WazuhLab006` enabled state was observed on 2026-12-01; `WazuhLab007` was enabled only for the cross-user test. All positive and negative Dashboard evidence referenced above is versioned under `evidence/`.
 
-Keep all activity inside an authorized, isolated lab. Do **not** commit passwords, tokens, unredacted authentication exports, machine secrets or personal identifiers. Review screenshots before changing repository visibility.
+Keep all activity inside an authorized, isolated lab. Do **not** commit passwords, tokens, unredacted authentication exports, machine secrets or personal identifiers. Review every new screenshot and committed artifact before pushing it to this **public** repository.
 
 **Next steps:** Broader production tuning, cross-host testing and the optional final cleanup screenshot are tracked in the [improvement roadmap](../ROADMAP.md).
