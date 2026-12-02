@@ -30,7 +30,7 @@
   - LAB-003: introducir una modificación de registro fuera de Run/RunOnce, sin alerta 100122.
   - LAB-004: verificar recepción por Manager del evento de `curl.exe` usado como control negativo.
   - LAB-005: verificar recepción por Manager del evento `schtasks /Query` y ausencia de regla 100124.
-  - LAB-006: cuatro fallos en 60 s (**2026-12-01: validado; 4 eventos Windows 4625 + 4 alertas Wazuh 60122 + 0 alertas 100150 dentro del rango relativo comprobado; captura negativa subida y vinculada en el informe**); **cinco fallos entre dos usuarios validados el 2026-12-02 (2+3, cinco alertas 60122, 0 de 100150; confirmación también en Dashboard con intervalo absoluto para 100150; capturas pendientes de subir)**; **cinco fallos fuera de ventana validados el 2026-12-02 (5 eventos Windows 4625, 5 alertas Wazuh 60122, 0 alertas 100150; capturas pendientes de subir)**; **`targetUserName` real verificado el 2026-12-02 en histórico JSON (`WazuhLab006`, Event ID 4625, regla 100150)**.
+  - LAB-006: cuatro fallos en 60 s (**2026-12-01: validado; 4 eventos Windows 4625 + 4 alertas Wazuh 60122 + 0 alertas 100150 dentro del rango relativo comprobado; captura negativa subida y vinculada en el informe**); **cinco fallos entre dos usuarios validados el 2026-12-02 (2+3, cinco alertas 60122, 0 de 100150; evidencia visual Dashboard subida y enlazada)**; **cinco fallos fuera de ventana validados el 2026-12-02 (5 eventos Windows 4625, 5 alertas Wazuh 60122, 0 alertas 100150; evidencia visual Dashboard subida y enlazada)**; **`targetUserName` real verificado el 2026-12-02 en histórico JSON (`WazuhLab006`, Event ID 4625, regla 100150)**.
   - **Criterio de aceptación:** resultados positivos y negativos trazables, con explicaciones de posibles falsos positivos y límites de cobertura.
 
 - [ ] **M04 — Publicar configuración reproducible y saneada.**
@@ -68,16 +68,16 @@
 | 2026-12-01 | M01: cuatro capturas en `evidence/` y enlaces visuales añadidos al informe LAB-006 | Completada (revisión final de privacidad pendiente de publicación) |
 | 2026-12-01 | M02: `Run` sin valores `WazuhLab003*` y `RunOnce` inexistente en HKCU consultado; tarea LAB-005 ausente; archivado `logall`/`logall_json` desactivado; cuentas retenidas hasta terminar pruebas | Verificaciones parciales entonces, completadas el 2026-12-02 |
 
-| 2026-12-01 | M03/LAB-006: 4 eventos 4625, 4 alertas 60122 y 0 alertas 100150 en la ventana revisada | Control negativo validado; falta subir la captura a `evidence/` |
+| 2026-12-01 | M03/LAB-006: 4 eventos 4625, 4 alertas 60122 y 0 alertas 100150 en la ventana revisada | Control negativo validado; captura subida posteriormente |
 
 | 2026-12-01 | M03/LAB-006: evidencia de ausencia de regla 100150 para cuatro fallos, subida y enlazada | Completada para este control; resto de M03 pendiente |
 
 | 2026-12-02 | M03/LAB-006: verificación histórica del evento 100150 y del campo `data.win.eventdata.targetUserName = WazuhLab006` | Completada para el evento observado; pendiente comprobar aislamiento entre usuarios |
 
-| 2026-12-02 | M03/LAB-006: cinco intentos separados 73–81 s, cinco 4625, cinco 60122 y ninguna 100150 en el histórico UTC revisado | Control negativo temporal validado; captura aún no subida |
+| 2026-12-02 | M03/LAB-006: cinco intentos separados 73–81 s, cinco 4625, cinco 60122 y ninguna 100150 en el histórico UTC revisado | Control negativo temporal validado; evidencia visual subida posteriormente |
 
-| 2026-12-02 | M03/LAB-006: cinco intentos en <60 s repartidos entre WazuhLab006 (2) y WazuhLab007 (3); cinco alertas 60122, cero alertas 100150 | Control negativo multiusuario validado; captura pendiente de subir |
+| 2026-12-02 | M03/LAB-006: cinco intentos en <60 s repartidos entre WazuhLab006 (2) y WazuhLab007 (3); cinco alertas 60122, cero alertas 100150 | Control negativo multiusuario validado; evidencia visual subida posteriormente |
 | 2026-12-02 | M02: ambas cuentas temporales `WazuhLab006` y `WazuhLab007` deshabilitadas y comprobadas con `Get-LocalUser` (`Enabled=False`) | **M02 completado**; captura de limpieza pendiente de subir |
-| 2026-12-02 | M03/LAB-006: cuatro capturas de Dashboard recibidas (2×60122 con cinco eventos, 2×100150 sin resultados) y convertidas a PNG, con nombres definitivos | Pendiente subir las cuatro capturas a `evidence/` y enlazar en el informe |
+| 2026-12-02 | M03/LAB-006: cuatro capturas de Dashboard para controles temporal y multiusuario (2×60122 con cinco eventos, 2×100150 sin resultados) | **Subidas a `evidence/`, verificadas y enlazadas** en el informe LAB-006 |
 
-> **Siguiente paso:** subir a `evidence/` las cuatro capturas de Wazuh Dashboard del 2026-12-02 (paquete PNG preparado; 60122/100150 para multiusuario y ventana temporal), enlazarlas en LAB-006; opcionalmente sumar evidencia de limpieza. M03 sigue abierto por controles adicionales de LAB-001 a LAB-005, pero la batería positiva/negativa de LAB-006 está validada en laboratorio.
+> **Siguiente paso:** LAB-006 completado funcionalmente y con las cuatro evidencias de Wazuh Dashboard subidas y enlazadas; opcionalmente añadir evidencia de la limpieza de cuentas. M03 continúa abierto por controles adicionales de LAB-001 a LAB-005. M04–M07 recogen la reproducibilidad, pruebas automatizadas y presentación segura del portfolio.
