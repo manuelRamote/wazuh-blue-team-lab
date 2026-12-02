@@ -49,6 +49,8 @@
 - [ ] **M05 — Incorporar tests reproducibles de reglas.**
   - Conservar eventos de prueba ficticios/saneados y resultados esperados por regla.
   - Automatizar validaciones de formato y duplicidad de IDs; investigar un flujo seguro de pruebas con `wazuh-logtest` compatible con la versión instalada.
+  - **Avance 2026-12-02:** añadidos [`tests/test_rules.py`](tests/test_rules.py), [`tests/fixtures/synthetic_cases.json`](tests/fixtures/synthetic_cases.json), [`tests/README.md`](tests/README.md) y [workflow GitHub Actions](.github/workflows/validate-detections.yml). Verifican XML, seis IDs únicos, padres/niveles, 24 casos sintéticos con positivos y negativos para LAB-001–005 y seis secuencias de correlación simplificada para LAB-006. Se ejecutan con `python -m unittest discover -s tests -v` (solo stdlib). **No son una ejecución del motor Wazuh ni una comprobación nativa del decodificador/PCRE2**.
+  - **Estado de ejecución:** GitHub Actions lanzó el workflow; resultado de CI pendiente de confirmar. Se documentó el procedimiento real `wazuh-logtest -v` para posteriores pruebas de integración con eventos de origen reales, no con los JSON sintéticos de esta suite.
   - **Criterio de aceptación:** hay pruebas ejecutables/documentadas para al menos una regla con control positivo y negativo, extensibles al resto.
 
 ## P2 — Presentación para portfolio
@@ -95,4 +97,6 @@
 
 | 2026-12-02 | M04: creada guía de despliegue con configuración de Sysmon 1/3/13, canales Wazuh Sysmon/Security 4625, despliegue de reglas, versiones, puertos y limpieza | Documentación preparada; **pendiente validación end-to-end de un entorno nuevo** |
 
-> **Siguiente paso:** M04 tiene verificados los filtros Sysmon, los dos canales del agente, las seis reglas y la sintaxis (`analysisd -t`, código 0) en la instalación existente. Queda pendiente su prueba en VMs nuevas para acreditar la reproducibilidad completa. Se puede continuar en paralelo con M03 o M05.
+| 2026-12-02 | M05: test suite Python + 30 escenarios sintéticos + workflow de GitHub Actions + guía de logtest nativo | Tests publicados; ejecución CI y validación nativa todavía por confirmar |
+
+> **Siguiente paso:** confirmar que GitHub Actions ejecuta satisfactoriamente los tests M05. Después validar al menos un positivo y negativo mediante `wazuh-logtest` con un evento de origen apropiado. M04 sigue pendiente únicamente de reconstrucción desde cero.
