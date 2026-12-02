@@ -1,0 +1,484 @@
+{
+  "format": "wazuh-blue-team-lab/synthetic-rule-cases-v1",
+  "note": "All records are invented safe examples, not exported endpoint logs. 'parent_sid' and decoded fields are assumed; these are static logic fixtures, not Wazuh decoder or wazuh-logtest results.",
+  "rules": [
+    {
+      "file": "LAB-001-whoami.xml",
+      "id": "100120",
+      "level": 5,
+      "parent_sid": "61603",
+      "samples": [
+        {
+          "name": "whoami detected",
+          "expected": true,
+          "parent_sid": "61603",
+          "fields": {
+            "win.eventdata.image": "C:\\Windows\\System32\\whoami.exe"
+          }
+        },
+        {
+          "name": "case insensitive whoami",
+          "expected": true,
+          "parent_sid": "61603",
+          "fields": {
+            "win.eventdata.image": "C:\\Windows\\System32\\WHOAMI.EXE"
+          }
+        },
+        {
+          "name": "calculator not detected",
+          "expected": false,
+          "parent_sid": "61603",
+          "fields": {
+            "win.eventdata.image": "C:\\Windows\\System32\\calc.exe"
+          }
+        },
+        {
+          "name": "wrong parent rule",
+          "expected": false,
+          "parent_sid": "61605",
+          "fields": {
+            "win.eventdata.image": "C:\\Windows\\System32\\whoami.exe"
+          }
+        }
+      ]
+    },
+    {
+      "file": "LAB-002-powershell.xml",
+      "id": "100121",
+      "level": 7,
+      "parent_sid": "61603",
+      "samples": [
+        {
+          "name": "powershell encodedcommand",
+          "expected": true,
+          "parent_sid": "61603",
+          "fields": {
+            "win.eventdata.image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+            "win.eventdata.commandLine": "powershell.exe -NoProfile -EncodedCommand UABSAE8AQgBFAAA="
+          }
+        },
+        {
+          "name": "pwsh short enc switch",
+          "expected": true,
+          "parent_sid": "61603",
+          "fields": {
+            "win.eventdata.image": "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+            "win.eventdata.commandLine": "pwsh.exe -enc UABSAE8="
+          }
+        },
+        {
+          "name": "benign powershell without enc",
+          "expected": false,
+          "parent_sid": "61603",
+          "fields": {
+            "win.eventdata.image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+            "win.eventdata.commandLine": "powershell.exe -NoProfile -Command Get-Date"
+          }
+        },
+        {
+          "name": "another executable with encodedcommand",
+          "expected": false,
+          "parent_sid": "61603",
+          "fields": {
+            "win.eventdata.image": "C:\\Windows\\System32\\cmd.exe",
+            "win.eventdata.commandLine": "cmd.exe -EncodedCommand ABC"
+          }
+        },
+        {
+          "name": "parent sid mismatch",
+          "expected": false,
+          "parent_sid": "61605",
+          "fields": {
+            "win.eventdata.image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+            "win.eventdata.commandLine": "powershell.exe -enc AAA "
+          }
+        }
+      ]
+    },
+    {
+      "file": "LAB-003-runkeys.xml",
+      "id": "100122",
+      "level": 8,
+      "parent_sid": "92300",
+      "samples": [
+        {
+          "name": "Run value set",
+          "expected": true,
+          "parent_sid": "92300",
+          "fields": {
+            "win.eventdata.targetObject": "HKU\\S-1-5-21-SYNTHETIC\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\WazuhLab003"
+          }
+        },
+        {
+          "name": "RunOnce value with repeated separators",
+          "expected": true,
+          "parent_sid": "92300",
+          "fields": {
+            "win.eventdata.targetObject": "HKU\\SYNTHETIC\\\\CurrentVersion\\\\RunOnce\\\\WazuhLab003"
+          }
+        },
+        {
+          "name": "other registry value",
+          "expected": false,
+          "parent_sid": "92300",
+          "fields": {
+            "win.eventdata.targetObject": "HKU\\SYNTHETIC\\Software\\OtherApplication\\Setting"
+          }
+        },
+        {
+          "name": "RunServices unrelated path",
+          "expected": false,
+          "parent_sid": "92300",
+          "fields": {
+            "win.eventdata.targetObject": "HKU\\SYNTHETIC\\CurrentVersion\\RunServices\\Demo"
+          }
+        },
+        {
+          "name": "parent sid mismatch",
+          "expected": false,
+          "parent_sid": "61603",
+          "fields": {
+            "win.eventdata.targetObject": "HKU\\SYNTHETIC\\CurrentVersion\\Run\\Demo"
+          }
+        }
+      ]
+    },
+    {
+      "file": "LAB-004-network.xml",
+      "id": "100123",
+      "level": 6,
+      "parent_sid": "61605",
+      "samples": [
+        {
+          "name": "powershell ISE TCP HTTPS lab host",
+          "expected": true,
+          "parent_sid": "61605",
+          "fields": {
+            "win.eventdata.image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\PowerShell_ISE.exe",
+            "win.eventdata.protocol": "tcp",
+            "win.eventdata.destinationIp": "192.168.56.10",
+            "win.eventdata.destinationPort": "443"
+          }
+        },
+        {
+          "name": "pwsh TCP HTTPS lab host",
+          "expected": true,
+          "parent_sid": "61605",
+          "fields": {
+            "win.eventdata.image": "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+            "win.eventdata.protocol": "TCP",
+            "win.eventdata.destinationIp": "192.168.56.10",
+            "win.eventdata.destinationPort": "443"
+          }
+        },
+        {
+          "name": "curl same destination ignored",
+          "expected": false,
+          "parent_sid": "61605",
+          "fields": {
+            "win.eventdata.image": "C:\\Windows\\System32\\curl.exe",
+            "win.eventdata.protocol": "tcp",
+            "win.eventdata.destinationIp": "192.168.56.10",
+            "win.eventdata.destinationPort": "443"
+          }
+        },
+        {
+          "name": "wrong port",
+          "expected": false,
+          "parent_sid": "61605",
+          "fields": {
+            "win.eventdata.image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+            "win.eventdata.protocol": "tcp",
+            "win.eventdata.destinationIp": "192.168.56.10",
+            "win.eventdata.destinationPort": "80"
+          }
+        },
+        {
+          "name": "wrong destination",
+          "expected": false,
+          "parent_sid": "61605",
+          "fields": {
+            "win.eventdata.image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+            "win.eventdata.protocol": "tcp",
+            "win.eventdata.destinationIp": "192.168.56.11",
+            "win.eventdata.destinationPort": "443"
+          }
+        }
+      ]
+    },
+    {
+      "file": "LAB-005-scheduled-tasks.xml",
+      "id": "100124",
+      "level": 8,
+      "parent_sid": "61603",
+      "samples": [
+        {
+          "name": "schtasks create",
+          "expected": true,
+          "parent_sid": "61603",
+          "fields": {
+            "win.eventdata.image": "C:\\Windows\\System32\\schtasks.exe",
+            "win.eventdata.commandLine": "schtasks.exe /Create /TN WazuhLab005 /SC ONLOGON /TR notepad.exe"
+          }
+        },
+        {
+          "name": "uppercase create",
+          "expected": true,
+          "parent_sid": "61603",
+          "fields": {
+            "win.eventdata.image": "C:\\Windows\\System32\\SCHTASKS.EXE",
+            "win.eventdata.commandLine": "schtasks.exe /CREATE /TN WazuhLab005"
+          }
+        },
+        {
+          "name": "schtasks query ignored",
+          "expected": false,
+          "parent_sid": "61603",
+          "fields": {
+            "win.eventdata.image": "C:\\Windows\\System32\\schtasks.exe",
+            "win.eventdata.commandLine": "schtasks.exe /Query /TN WazuhLab005"
+          }
+        },
+        {
+          "name": "partial switch not matched",
+          "expected": false,
+          "parent_sid": "61603",
+          "fields": {
+            "win.eventdata.image": "C:\\Windows\\System32\\schtasks.exe",
+            "win.eventdata.commandLine": "schtasks.exe /CreateTask /TN Foo"
+          }
+        },
+        {
+          "name": "other executable",
+          "expected": false,
+          "parent_sid": "61603",
+          "fields": {
+            "win.eventdata.image": "C:\\Windows\\System32\\cmd.exe",
+            "win.eventdata.commandLine": "cmd.exe /c schtasks.exe /Create /TN Foo"
+          }
+        }
+      ]
+    }
+  ],
+  "correlation": {
+    "file": "LAB-006-failed-logon-correlation.xml",
+    "id": "100150",
+    "level": 10,
+    "parent_sid": "60122",
+    "frequency": 5,
+    "timeframe": 60,
+    "same_field": "win.eventdata.targetUserName",
+    "scenarios": [
+      {
+        "name": "five failures same user in 60 sec",
+        "expected": true,
+        "events": [
+          {
+            "time": 0,
+            "agent": "001",
+            "parent_sid": "60122",
+            "win.eventdata.targetUserName": "WazuhLab006"
+          },
+          {
+            "time": 5,
+            "agent": "001",
+            "parent_sid": "60122",
+            "win.eventdata.targetUserName": "WazuhLab006"
+          },
+          {
+            "time": 10,
+            "agent": "001",
+            "parent_sid": "60122",
+            "win.eventdata.targetUserName": "WazuhLab006"
+          },
+          {
+            "time": 15,
+            "agent": "001",
+            "parent_sid": "60122",
+            "win.eventdata.targetUserName": "WazuhLab006"
+          },
+          {
+            "time": 20,
+            "agent": "001",
+            "parent_sid": "60122",
+            "win.eventdata.targetUserName": "WazuhLab006"
+          }
+        ]
+      },
+      {
+        "name": "four failures below threshold",
+        "expected": false,
+        "events": [
+          {
+            "time": 0,
+            "agent": "001",
+            "parent_sid": "60122",
+            "win.eventdata.targetUserName": "WazuhLab006"
+          },
+          {
+            "time": 2,
+            "agent": "001",
+            "parent_sid": "60122",
+            "win.eventdata.targetUserName": "WazuhLab006"
+          },
+          {
+            "time": 4,
+            "agent": "001",
+            "parent_sid": "60122",
+            "win.eventdata.targetUserName": "WazuhLab006"
+          },
+          {
+            "time": 6,
+            "agent": "001",
+            "parent_sid": "60122",
+            "win.eventdata.targetUserName": "WazuhLab006"
+          }
+        ]
+      },
+      {
+        "name": "five failures separated by 75 sec",
+        "expected": false,
+        "events": [
+          {
+            "time": 0,
+            "agent": "001",
+            "parent_sid": "60122",
+            "win.eventdata.targetUserName": "WazuhLab006"
+          },
+          {
+            "time": 75,
+            "agent": "001",
+            "parent_sid": "60122",
+            "win.eventdata.targetUserName": "WazuhLab006"
+          },
+          {
+            "time": 150,
+            "agent": "001",
+            "parent_sid": "60122",
+            "win.eventdata.targetUserName": "WazuhLab006"
+          },
+          {
+            "time": 225,
+            "agent": "001",
+            "parent_sid": "60122",
+            "win.eventdata.targetUserName": "WazuhLab006"
+          },
+          {
+            "time": 300,
+            "agent": "001",
+            "parent_sid": "60122",
+            "win.eventdata.targetUserName": "WazuhLab006"
+          }
+        ]
+      },
+      {
+        "name": "five failures split 2 plus 3 users",
+        "expected": false,
+        "events": [
+          {
+            "time": 0,
+            "agent": "001",
+            "parent_sid": "60122",
+            "win.eventdata.targetUserName": "WazuhLab006"
+          },
+          {
+            "time": 2,
+            "agent": "001",
+            "parent_sid": "60122",
+            "win.eventdata.targetUserName": "WazuhLab007"
+          },
+          {
+            "time": 4,
+            "agent": "001",
+            "parent_sid": "60122",
+            "win.eventdata.targetUserName": "WazuhLab007"
+          },
+          {
+            "time": 6,
+            "agent": "001",
+            "parent_sid": "60122",
+            "win.eventdata.targetUserName": "WazuhLab006"
+          },
+          {
+            "time": 8,
+            "agent": "001",
+            "parent_sid": "60122",
+            "win.eventdata.targetUserName": "WazuhLab007"
+          }
+        ]
+      },
+      {
+        "name": "same username across two agents",
+        "expected": false,
+        "events": [
+          {
+            "time": 0,
+            "agent": "001",
+            "parent_sid": "60122",
+            "win.eventdata.targetUserName": "WazuhLab006"
+          },
+          {
+            "time": 2,
+            "agent": "001",
+            "parent_sid": "60122",
+            "win.eventdata.targetUserName": "WazuhLab006"
+          },
+          {
+            "time": 4,
+            "agent": "002",
+            "parent_sid": "60122",
+            "win.eventdata.targetUserName": "WazuhLab006"
+          },
+          {
+            "time": 6,
+            "agent": "002",
+            "parent_sid": "60122",
+            "win.eventdata.targetUserName": "WazuhLab006"
+          },
+          {
+            "time": 8,
+            "agent": "001",
+            "parent_sid": "60122",
+            "win.eventdata.targetUserName": "WazuhLab006"
+          }
+        ]
+      },
+      {
+        "name": "unrelated base rule cannot reach threshold",
+        "expected": false,
+        "events": [
+          {
+            "time": 0,
+            "agent": "001",
+            "parent_sid": "61603",
+            "win.eventdata.targetUserName": "WazuhLab006"
+          },
+          {
+            "time": 2,
+            "agent": "001",
+            "parent_sid": "61603",
+            "win.eventdata.targetUserName": "WazuhLab006"
+          },
+          {
+            "time": 4,
+            "agent": "001",
+            "parent_sid": "61603",
+            "win.eventdata.targetUserName": "WazuhLab006"
+          },
+          {
+            "time": 6,
+            "agent": "001",
+            "parent_sid": "61603",
+            "win.eventdata.targetUserName": "WazuhLab006"
+          },
+          {
+            "time": 8,
+            "agent": "001",
+            "parent_sid": "61603",
+            "win.eventdata.targetUserName": "WazuhLab006"
+          }
+        ]
+      }
+    ]
+  }
+}
