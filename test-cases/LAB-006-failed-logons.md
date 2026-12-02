@@ -142,7 +142,7 @@ Se verificó en el Manager el histórico `/var/ossec/logs/alerts/2026/Dec/ossec-
 | 2026-12-02T16:17:37.248+0000 | `60122` | `WazuhLab006` |
 | 2026-12-02T16:17:39.268+0000 | `60122` | `WazuhLab007` |
 
-**Resultado:** cinco alertas `60122` (2 de `WazuhLab006` y 3 de `WazuhLab007`) y **ninguna alerta `100150`** en el intervalo examinado. **Control negativo de agrupación por usuario superado** en las condiciones observadas. Además, el Dashboard mostró **5 hits** con `rule.id: 60122` (cinco eventos de 17:17:31 a 17:17:39) y **«No results match your search criteria»** con `rule.id: 100150` en un intervalo **absoluto** desde el **2026-12-02 17:17:00** hasta **17:18:47.695**, que abarca toda la prueba. Se recibieron ambas capturas del Dashboard en la conversación; **pendiente subirlas a `evidence/`** y enlazarlas en este informe. Las capturas no muestran por sí solas el campo de usuario; el reparto 2+3 se comprobó en `alerts.json`.
+**Resultado:** cinco alertas `60122` (2 de `WazuhLab006` y 3 de `WazuhLab007`) y **ninguna alerta `100150`** en el intervalo examinado. **Control negativo de agrupación por usuario superado** en las condiciones observadas. Además, el Dashboard mostró **5 hits** con `rule.id: 60122` (cinco eventos de 17:17:31 a 17:17:39) y **«No results match your search criteria»** con `rule.id: 100150` en un intervalo **absoluto** desde el **2026-12-02 17:17:00** hasta **17:18:47.695**, que abarca toda la prueba. Se recibieron ambas capturas del Dashboard en la conversación y se prepararon como PNG para `evidence/`: `LAB-006-cross-user-60122-5-events.png` y `LAB-006-cross-user-100150-zero-hits.png`. **Pendiente subirlas a GitHub y añadir enlaces Markdown**. Las capturas no muestran por sí solas el campo de usuario; el reparto 2+3 se comprobó en `alerts.json`.
 
 ## Control negativo validado — cinco fallos separados por más de 60 segundos (2026-12-02)
 
@@ -162,7 +162,7 @@ Se ejecutaron cinco intentos fallidos con `Start-Process -Credential` contra la 
 | 2026-12-02T16:12:18.896+0000 | `60122` | `WazuhLab006` |
 | 2026-12-02T16:13:33.885+0000 | `60122` | `WazuhLab006` |
 
-**Resultado:** **5 eventos Windows 4625**, **5 alertas integradas 60122** y **0 alertas de correlación 100150** en el histórico consultado. **Control negativo superado**, dentro de las condiciones y del intervalo de la prueba. Las capturas Windows y Ubuntu fueron proporcionadas durante la ejecución; **pendiente incorporarlas a `evidence/`** si se requiere respaldo visual público en GitHub.
+**Resultado:** **5 eventos Windows 4625**, **5 alertas integradas 60122** y **0 alertas de correlación 100150** en el histórico consultado. **Control negativo superado**, dentro de las condiciones y del intervalo de la prueba. Las capturas Windows y Ubuntu fueron proporcionadas durante la ejecución. También se recibieron y prepararon dos capturas de Wazuh Dashboard como PNG: `LAB-006-time-window-60122-5-events.png` (5 hits) y `LAB-006-time-window-100150-zero-hits.png` (0 resultados). La segunda usa el intervalo absoluto **2026-12-02 17:08:00–17:14:47.695**, que cubre los cinco intentos. **Pendiente subir las capturas a `evidence/` y enlazarlas**.
 
 ## Control negativo validado — cuatro fallos en menos de 60 segundos
 
