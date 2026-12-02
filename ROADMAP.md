@@ -26,7 +26,7 @@
 
 - [ ] **M03 — Completar controles positivos/negativos y correlación.**
   - LAB-001: evaluar falsos positivos de `whoami.exe` y contexto.
-  - LAB-002: probar variantes admitidas de PowerShell y controles negativos. **2026-12-02:** control negativo con `powershell.exe -NoProfile -Command 'Write-Output "LAB002-NEGATIVE-20261202"'` ejecutado; Sysmon **Event ID 1** confirmado a **19:00:07** (hora de Windows). **Pendiente** comprobar ausencia de regla `100121` en el intervalo y verificar recepción en Manager; no confundir ausencia en alertas con prueba de ingesta.
+  - LAB-002: probar variantes admitidas de PowerShell y controles negativos. **2026-12-02:** control negativo con `powershell.exe -NoProfile -Command 'Write-Output "LAB002-NEGATIVE-20261202"'` ejecutado; Sysmon **Event ID 1** confirmado a **19:00:07** (hora de Windows). La búsqueda en `ossec-alerts-02.json` en UTC 17:58–18:05 no mostró `100121` ni el marcador **entre registros JSON válidos**; se detectó **una línea JSON inválida** en el archivo diario. Pendiente comprobar si esa línea afecta al control y verificar recepción del evento en Manager (archivos de alertas no son archivo completo de telemetría).
   - LAB-003: introducir una modificación de registro fuera de Run/RunOnce, sin alerta 100122.
   - LAB-004: verificar recepción por Manager del evento de `curl.exe` usado como control negativo.
   - LAB-005: verificar recepción por Manager del evento `schtasks /Query` y ausencia de regla 100124.
