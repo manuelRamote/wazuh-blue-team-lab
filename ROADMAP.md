@@ -71,6 +71,8 @@
   - Añadir descripción y topics relevantes; seleccionar licencia conscientemente.
   - Revisar PNG, rutas, IP de laboratorio, nombres y material sensible antes de cambiar visibilidad.
   - Crear un `.gitignore` adecuado para descartar credenciales, logs locales, certificados, archivos de VM y exportaciones crudas.
+  - **Avance 2026-12-02:** añadido [`.gitignore`](.gitignore) para credenciales, configuraciones reales de agente, certificados, logs y VMs; se revisaron **23 archivos de texto/fuente actuales** con patrones de secretos y **32 capturas PNG** del directorio `evidence/`. No se observaron credenciales ni datos personales evidentes en el material revisado. Existe la [checklist de publicación](docs/PUBLICATION_CHECKLIST.md).
+  - **Crítico antes de hacer público:** revisar versiones antiguas y archivos borrados en **todo el historial Git** (el `.gitignore` no lo limpia), decidir licencia, añadir descripción y topics; **no se ha cambiado la visibilidad**. El repositorio permanece privado.
   - **Criterio de aceptación:** repositorio revisado, sin secretos, metadatos completos y decisión explícita sobre visibilidad pública.
 
 ## Registro de progreso
@@ -102,4 +104,4 @@
 
 | 2026-12-02 | M05: suite Python, 24 casos de condiciones de campo + 6 escenarios simplificados de correlación, GitHub Actions validado (run 46932963517 `success`) | **M05 completado para pruebas estáticas/sintéticas**; `wazuh-logtest` nativo queda como mejora de integración |
 
-> **Siguiente paso:** la suite CI de M05 está validada, pero el replay de Windows EventChannel con `wazuh-logtest` quedó bloqueado por la ruta de decodificación `json`; no modificar el Manager actual. Priorizar M03 (controles negativos de LAB-001–005) o M07 (auditoría de privacidad antes de publicar). Reproducción nativa solo en entorno desechable si se requiere.
+> **Siguiente paso:** M03: ejecutar controles negativos verificables en Windows y correlacionar el intervalo con Wazuh. En paralelo, antes de publicar hoy, revisar el historial Git completo con la checklist M07 y configurar descripción/topics; el repositorio sigue privado hasta decisión final.
