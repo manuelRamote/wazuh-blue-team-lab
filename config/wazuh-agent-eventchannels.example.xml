@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Wazuh Blue Team Lab - EXAMPLE Windows agent event-channel blocks.
+
+  DO NOT replace C:\Program Files (x86)\ossec-agent\ossec.conf with this file.
+  It only shows the <localfile> entries to MERGE into the existing
+  <ossec_config> element after backing up that configuration.
+
+  Windows Wazuh agent usually already collects the Security channel.
+  Edit the existing Security <localfile> block instead of adding a duplicate.
+  The optional 4625-only query narrows collected Security events, which may
+  suppress other Windows Security detections. In a general SOC deployment
+  keep the organization's existing Security collection requirements.
+
+  Keep existing <client>, manager address, enrollment, and other settings.
+-->
+<ossec_config>
+  <!-- LAB-001-005: Sysmon Event IDs 1, 3 and 13 are selected by Sysmon XML. -->
+  <localfile>
+    <location>Microsoft-Windows-Sysmon/Operational</location>
+    <log_format>eventchannel</log_format>
+  </localfile>
+
+  <!-- LAB-006: native Windows Security event ID 4625.
+       The query is optional and provided only for a narrowly scoped lab. -->
+  <localfile>
+    <location>Security</location>
+    <log_format>eventchannel</log_format>
+    <query>Event/System[EventID=4625]</query>
+  </localfile>
+</ossec_config>
