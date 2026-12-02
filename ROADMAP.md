@@ -51,6 +51,8 @@
   - Actualizar diagrama para mostrar **Security 4625** además de los eventos Sysmon.
   - Explicar nivel de madurez: pruebas de laboratorio validadas, no reglas listas para producción.
   - Unificar idioma principal y revisar ortografía, consistencia y nomenclatura.
+  - **Avance 2026-12-02:** README reestructurado en inglés con resumen inmediato, matriz de las seis detecciones (fuente, ID, severidad, ATT&CK, validación y enlaces), pruebas negativas destacadas, alcance y limitaciones. Diagrama SVG actualizado con **Sysmon 1/3/13 y Windows Security 4625 como fuentes diferenciadas**. Los 22 enlaces locales únicos del README apuntan a rutas existentes y el SVG pasó una comprobación estructural de etiquetas.
+  - **Pendiente para cerrar M06:** homogeneizar el idioma y nomenclatura de los informes de prueba, que actualmente mezclan inglés y español; revisión visual final del SVG en GitHub.
   - **Criterio de aceptación:** un visitante entiende el valor del laboratorio en menos de un minuto.
 
 - [ ] **M07 — Preparar publicación segura y metadatos de GitHub.**
@@ -80,4 +82,6 @@
 | 2026-12-02 | M02: ambas cuentas temporales `WazuhLab006` y `WazuhLab007` deshabilitadas y comprobadas con `Get-LocalUser` (`Enabled=False`) | **M02 completado**; captura de limpieza pendiente de subir |
 | 2026-12-02 | M03/LAB-006: cuatro capturas de Dashboard para controles temporal y multiusuario (2×60122 con cinco eventos, 2×100150 sin resultados) | **Subidas a `evidence/`, verificadas y enlazadas** en el informe LAB-006 |
 
-> **Siguiente paso:** LAB-006 completado funcionalmente y con las cuatro evidencias de Wazuh Dashboard subidas y enlazadas; opcionalmente añadir evidencia de la limpieza de cuentas. M03 continúa abierto por controles adicionales de LAB-001 a LAB-005. M04–M07 recogen la reproducibilidad, pruebas automatizadas y presentación segura del portfolio.
+| 2026-12-02 | M06: README reorganizado con matriz de seis detecciones y estado preciso; SVG actualizado con Sysmon 1/3/13 y Windows Security 4625; enlaces y etiquetas SVG comprobados | Parcial: pendiente unificar idioma de todos los test cases y revisión visual final |
+
+> **Siguiente paso:** revisar visualmente en GitHub el README y el diagrama actualizado; después unificar los informes de prueba (M06) o continuar los controles pendientes de LAB-001 a LAB-005 (M03). Los trabajos de reproducibilidad, automatización y publicación segura siguen en M04–M07.
