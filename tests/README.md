@@ -72,7 +72,16 @@ sudo /var/ossec/bin/wazuh-logtest -q -U '100124:8:windows_eventchannel'
 
 The shell reported **exit status `1`**. This means the requested exact rule/level/decoder triple was **not confirmed** by that test; it **does not** invalidate the previously observed, real LAB-005 alert in Wazuh Manager/Dashboard. The decoding path is not yet diagnosed. Wazuh maintainers explain that raw Windows EventChannel JSON can be decoded as generic `json` by `wazuh-logtest` rather than the native eventchannel decoder ([Wazuh issue #25510](https://github.com/wazuh/wazuh/issues/25510)). **Do not edit Wazuh's built-in rules or restart the production/lab Manager just to force this replay.**
 
-Next diagnostic: rerun the same input with `wazuh-logtest -v`, but filter the output to only Phase 2's `name` and Phase 3's `id`/`level` to avoid exposing the complete event. A real positive and negative engine-level regression test remain **pending**.
+**Follow-up diagnostic verified (2026-12-02):** a quiet, filtered `wazuh-logtest -v` invocation of the same original `full_log` displayed:
+
+~~~text
+**Phase 2: Completed decoding.
+    name: 'json'
+~~~
+
+The supplied output showed this Phase 2 decoder twice and **no Phase 3 rule ID or level**. This confirms that the interactive replay chose the generic `json` decoder rather than the original `windows_eventchannel` decoder. It explains the failed exact-match expectation, **not** a failure of LAB-005 during normal agent ingestion. An engine-level positive/negative replay of the actual Windows EventChannel rule remains **unverified**.
+
+Wazuh staff describe this CLI limitation in [wazuh/wazuh#25510](https://github.com/wazuh/wazuh/issues/25510#issuecomment-2326483810) and recommend a temporary change to built-in Windows base rule 60000 for debugging. **That workaround was not performed**: editing Wazuh-managed built-in rules on the operational lab introduces unnecessary risk and potential configuration drift. If a native regression test becomes necessary, run it later on an isolated, disposable Wazuh Manager instance with the rule change clearly scoped, reverted, and followed by a fresh validation. **Do not mark this test as passed.**
 
 ## Wazuh-native test: separate verification (not executed yet for M05)
 
