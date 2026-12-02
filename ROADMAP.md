@@ -72,7 +72,7 @@
   - Revisar PNG, rutas, IP de laboratorio, nombres y material sensible antes de cambiar visibilidad.
   - Crear un `.gitignore` adecuado para descartar credenciales, logs locales, certificados, archivos de VM y exportaciones crudas.
   - **Avance 2026-12-02:** añadido [`.gitignore`](.gitignore) para credenciales, configuraciones reales de agente, certificados, logs y VMs; se revisaron **23 archivos de texto/fuente actuales** con patrones de secretos y **32 capturas PNG** del directorio `evidence/`. No se observaron credenciales ni datos personales evidentes en el material revisado. Existe la [checklist de publicación](docs/PUBLICATION_CHECKLIST.md).
-  - **Crítico antes de hacer público:** revisar versiones antiguas y archivos borrados en **todo el historial Git** (el `.gitignore` no lo limpia), decidir licencia, añadir descripción y topics; **no se ha cambiado la visibilidad**. El repositorio permanece privado.
+  - **Auditoría de nombres históricos (2026-12-02):** comprobación local con GitHub Desktop (Git 2.56.1) mediante `git rev-list --objects --all | Select-String` sin coincidencias en patrones de nombres sensibles. **Crítico antes de hacer público:** todavía falta comprobar el **contenido** histórico de los commits, posibles versiones anteriores de PNG, decidir licencia y añadir descripción/topics; **no se ha cambiado la visibilidad**. El repositorio permanece privado.
   - **Criterio de aceptación:** repositorio revisado, sin secretos, metadatos completos y decisión explícita sobre visibilidad pública.
 
 ## Registro de progreso
