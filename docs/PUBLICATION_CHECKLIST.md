@@ -1,6 +1,6 @@
-# Pre-publication review — Wazuh Blue Team Lab
+# Publication security review — Wazuh Blue Team Lab
 
-This repository is a **defensive, authorized training lab**, not a production deployment. This checklist must be completed **before changing repository visibility from private to public**.
+This repository is a **defensive, authorized training lab**, not a production deployment. Its owner changed visibility to **public on 2026-12-02**. This document records the checks performed, the remaining audit limitations and follow-up safeguards.
 
 ## Current review — 2026-12-02
 
@@ -15,8 +15,8 @@ This repository is a **defensive, authorized training lab**, not a production de
 - [x] **Historical image provenance clarified by the owner (2026-12-02):** the two LAB-001 screenshots were supplied as prepared evidence and then renamed by the owner; they are not newly discovered third-party or unrelated files. The initial committed versions did not render during review (one appears damaged), so those particular binary versions cannot be visually certified. **A fresh repository is not required solely because those images were renamed.** The owner may publish this existing repository after reviewing the remaining visibility considerations; no guarantee of a complete historical secret audit is implied.
 - [x] Added and independently verified a descriptive **About** summary and eight topics (`blue-team`, `cybersecurity-lab`, `detection-engineering`, `mitre-attack`, `soc`, `sysmon`, `wazuh`, `windows-security`) through the GitHub repository metadata API on 2026-12-02.
 - [x] [MIT license](../LICENSE) added 2026-12-02 with copyright `2026 manuelRamote`, using the public GitHub handle instead of publishing an additional full name.
-- [ ] Confirm the repository owner is comfortable disclosing lab-specific hostnames and private `192.168.56.x` addresses.
-- [ ] Change visibility to **public** in GitHub settings, then confirm the repository can be viewed while signed out.
+- [x] The owner **chose to make the repository public after the disclosure review**. Current screenshots contain lab-specific hostnames and private `192.168.56.x` addresses; no production/public network addresses or plaintext credentials were identified in the checked material. This is not a guarantee of absolute absence.
+- [x] **Public visibility independently confirmed through GitHub metadata:** `visibility=public`, `private=false` on 2026-12-02. **An anonymous-browser check is not separately recorded**, though GitHub reports the repository as public.
 
 ## Fast local history inspection (GitHub Desktop)
 
@@ -43,11 +43,11 @@ If a credential was ever committed, **rotate/revoke it before publication**, and
 
 **License chosen:** [MIT License](../LICENSE). The license grants broad reuse rights to the code and accompanying documentation with the required attribution and disclaimer; third-party product branding and assets remain subject to their own rights.
 
-## Publish from GitHub
+## Public release completed
 
-After the history review: repository **Settings → General → Danger Zone → Change repository visibility → Public**, following GitHub's confirmation prompts. [GitHub visibility documentation](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/managing-repository-settings/setting-repository-visibility).
+The owner changed repository visibility to **Public** on 2026-12-02. The connected GitHub API subsequently confirmed the public visibility, the MIT license and all eight About topics. The validation workflow remains present; GitHub Actions has recorded successful runs.
 
-Changing visibility exposes repository contents **and their Git history**. Do not equate public readability with permission to access the live Wazuh server; keep the manager behind private networking.
+Changing visibility exposes repository content **and Git history**. Public readability does not grant access to the actual Wazuh server, which must stay on private networks. Continue to review any new screenshots, commits and artifacts before pushing them to this public repository.
 
 ## M03 can remain open at publication
 
