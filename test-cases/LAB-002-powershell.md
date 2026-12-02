@@ -108,6 +108,12 @@ The alert identifies rule `100121`, severity `7` and technique `T1059.001` (Powe
 
 ![LAB-002 Wazuh rule and MITRE mapping](../evidence/LAB-002-wazuh-alert-details.png)
 
+### Negative-control check — plain PowerShell (2026-12-02)
+
+**Windows source-event verification confirmed:** On the `Win11-SOC-LAB` endpoint, a benign `powershell.exe -NoProfile -Command 'Write-Output "LAB002-NEGATIVE-20261202"'` invocation returned the marker and created a **Sysmon Event ID 1** at **2026-12-02 19:00:07 (endpoint-local time)**. The Sysmon search was scoped from the command start time and matched the marker in the event message.
+
+**Pending Manager-side result:** Check whether custom Wazuh rule `100121` fired in the corresponding interval. Since Wazuh has `logall=no` and `logall_json=no`, absence from `alerts.json` alone does **not** prove that this specific negative event reached the Manager. Do not mark the full-pipeline negative case as passed until Manager ingestion is demonstrated independently or the limitation is explicitly retained.
+
 ## Limitations and next steps
 
 - **EncodedCommand is not inherently malicious**. Legitimate automation, administration, orchestration, and scripts can also use it.
