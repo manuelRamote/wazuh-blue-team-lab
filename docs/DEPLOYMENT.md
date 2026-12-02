@@ -100,6 +100,8 @@ Rule files are **standalone Wazuh `<group>` blocks** for the Manager; they are n
    } -MaxEvents 5 | Select-Object TimeCreated, Id, ProviderName
    ~~~
 
+**Read-only Sysmon service check on the running VM (2026-12-02):** `Get-CimInstance Win32_Service` confirmed `Name=Sysmon`, `State=Running` and `PathName=C:\WINDOWS\Sysmon.exe`. This confirms the executable location but **not** which filters are currently applied. On that VM, the next safe inspection command is `& 'C:\WINDOWS\Sysmon.exe' -c` **without a configuration file argument**. It displays the current configuration; passing a filename to `-c` would modify it.
+
 **Collection tradeoffs:** `<ProcessCreate onmatch="exclude" />` collects **all process creation events** in this small lab and can be noisy. Registry collection is restricted to Run/RunOnce value paths; NetworkConnect collection is restricted to the lab server IP. Modify the destination to match your own network. Other registry/network activity is **not** covered by this example. This is intentionally **not a production Sysmon profile**.
 
 ### 4.2 Enroll and configure the Wazuh Windows agent
