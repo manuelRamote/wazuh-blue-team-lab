@@ -142,7 +142,7 @@ Se verificó en el Manager el histórico `/var/ossec/logs/alerts/2026/Dec/ossec-
 | 2026-12-02T16:17:37.248+0000 | `60122` | `WazuhLab006` |
 | 2026-12-02T16:17:39.268+0000 | `60122` | `WazuhLab007` |
 
-**Resultado:** cinco alertas `60122` (2 de `WazuhLab006` y 3 de `WazuhLab007`) y **ninguna alerta `100150`** en el intervalo examinado. **Control negativo de agrupación por usuario superado** en las condiciones observadas. La salida de PowerShell y la captura de la consulta `jq` fueron aportadas durante la prueba; las capturas siguen **pendientes de subirse a `evidence/`**.
+**Resultado:** cinco alertas `60122` (2 de `WazuhLab006` y 3 de `WazuhLab007`) y **ninguna alerta `100150`** en el intervalo examinado. **Control negativo de agrupación por usuario superado** en las condiciones observadas. Además, el Dashboard mostró **5 hits** con `rule.id: 60122` (cinco eventos de 17:17:31 a 17:17:39) y **«No results match your search criteria»** con `rule.id: 100150` en un intervalo **absoluto** desde el **2026-12-02 17:17:00** hasta **17:18:47.695**, que abarca toda la prueba. Se recibieron ambas capturas del Dashboard en la conversación; **pendiente subirlas a `evidence/`** y enlazarlas en este informe. Las capturas no muestran por sí solas el campo de usuario; el reparto 2+3 se comprobó en `alerts.json`.
 
 ## Control negativo validado — cinco fallos separados por más de 60 segundos (2026-12-02)
 
