@@ -90,6 +90,8 @@ wazuh-blue-team-lab/
     └── curated screenshots and selected event findings
 ~~~
 
+All six case reports use a consistent, English-first structure: **Objective → Environment and telemetry → Detection logic → Test procedure → Observed results → Visual evidence → Limitations and next steps → Cleanup and evidence handling**. Original rule descriptions and console outputs are preserved where needed for accurate traceability.
+
 Each case report links its rule, steps, observed behavior, screenshots and caveats. **Full environment-as-code reproduction is not yet included**; the minimum Sysmon and agent configurations and automated rule tests are tracked in the [roadmap](ROADMAP.md).
 
 ## Scope and next improvements
