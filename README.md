@@ -2,6 +2,10 @@
 
 **SOC analysis · Blue Team · Detection engineering**
 
+[![Static rule contracts and repository checks](https://github.com/manuelRamote/wazuh-blue-team-lab/actions/workflows/validate-detections.yml/badge.svg)](https://github.com/manuelRamote/wazuh-blue-team-lab/actions/workflows/validate-detections.yml) · [MIT License](LICENSE)
+
+*CI checks XML metadata, synthetic rule examples and repository consistency; it does not replay Windows telemetry through the Wazuh engine.*
+
 A practical, evidence-based lab built on **Wazuh 4.14.10**, **Windows 11**, and **Sysmon**. I create controlled endpoint activity, trace its telemetry through the detection pipeline, develop custom Wazuh rules, and verify what does **and does not** trigger an alert.
 
 > **Validation snapshot — 2 December 2026:** **6 custom detection scenarios** passed positive end-to-end tests. **LAB-006** additionally passed **3 negative controls** (threshold, time window, and cross-user grouping). These are **lab-validated detections**, not production-ready signatures.
@@ -80,16 +84,20 @@ The repository includes screenshots of the **original telemetry, detections, and
 wazuh-blue-team-lab/
 ├── README.md
 ├── ROADMAP.md
+├── LICENSE
+├── .gitignore
 ├── architecture/
 │   └── wazuh-blue-team-architecture.svg
 ├── config/
 │   ├── sysmon-minimal.xml
 │   └── wazuh-agent-eventchannels.example.xml
 ├── docs/
-│   └── DEPLOYMENT.md
+│   ├── DEPLOYMENT.md
+│   └── PUBLICATION_CHECKLIST.md
 ├── tests/
 │   ├── README.md
 │   ├── fixtures/synthetic_cases.json
+│   ├── test_repository_integrity.py
 │   └── test_rules.py
 ├── .github/workflows/
 │   └── validate-detections.yml
@@ -103,7 +111,7 @@ wazuh-blue-team-lab/
 
 All six case reports use a consistent, English-first structure: **Objective → Environment and telemetry → Detection logic → Test procedure → Observed results → Visual evidence → Limitations and next steps → Cleanup and evidence handling**. Original rule descriptions and console outputs are preserved where needed for accurate traceability.
 
-Each case report links its rule, steps, observed behavior, screenshots and caveats. A [reproduction guide](docs/DEPLOYMENT.md) and **example** [Sysmon](config/sysmon-minimal.xml) / [Windows Wazuh Agent](config/wazuh-agent-eventchannels.example.xml) configurations explain how to rebuild the telemetry path and load the six rules. They are **reference examples, not an export of the running configuration**, and a clean-room deployment has not yet been independently verified. A [Python standard-library test suite](tests/README.md) now checks XML structure, unique rule IDs and **24 static field cases plus six simplified correlation scenarios**, with a [GitHub Actions workflow](.github/workflows/validate-detections.yml). These are **synthetic contract tests, not Wazuh engine-level replay**. The [GitHub Actions run on 2026-12-02](https://github.com/manuelRamote/wazuh-blue-team-lab/actions/runs/46932963517) completed successfully; native `wazuh-logtest` integration remains a separate validation task.
+Each case report links its rule, steps, observed behavior, screenshots and caveats. A [reproduction guide](docs/DEPLOYMENT.md) and **example** [Sysmon](config/sysmon-minimal.xml) / [Windows Wazuh Agent](config/wazuh-agent-eventchannels.example.xml) configurations explain how to rebuild the telemetry path and load the six rules. They are **reference examples, not an export of the running configuration**, and a clean-room deployment has not yet been independently verified. A [Python standard-library test suite](tests/README.md) checks rule XML, unique rule IDs, **24 static field cases plus six simplified correlation scenarios**, and reference configuration integrity, ATT&CK metadata, repository links and referenced evidence. The [GitHub Actions workflow](.github/workflows/validate-detections.yml) runs these checks on relevant rule, documentation, configuration and evidence changes. These are **static and synthetic checks, not Wazuh engine-level replay**. The [GitHub Actions run on 2026-12-02](https://github.com/manuelRamote/wazuh-blue-team-lab/actions/runs/46932963517) completed successfully; native `wazuh-logtest` integration remains a separate validation task.
 
 ## Scope and next improvements
 
