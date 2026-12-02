@@ -46,11 +46,12 @@
   - **Pendiente de aceptación:** probar el procedimiento en una VM nueva o confirmar manualmente que la configuración documentada reproduce las seis alertas; una verificación estática de archivos no demuestra la reproducción end-to-end.
   - **Criterio de aceptación:** otro analista puede reconstruir el flujo de telemetría y generar las detecciones en un entorno autorizado sin depender del historial de chat.
 
-- [ ] **M05 — Incorporar tests reproducibles de reglas.**
+- [x] **M05 — Incorporar tests reproducibles de reglas (nivel estático/sintético).**
   - Conservar eventos de prueba ficticios/saneados y resultados esperados por regla.
   - Automatizar validaciones de formato y duplicidad de IDs; investigar un flujo seguro de pruebas con `wazuh-logtest` compatible con la versión instalada.
   - **Avance 2026-12-02:** añadidos [`tests/test_rules.py`](tests/test_rules.py), [`tests/fixtures/synthetic_cases.json`](tests/fixtures/synthetic_cases.json), [`tests/README.md`](tests/README.md) y [workflow GitHub Actions](.github/workflows/validate-detections.yml). Verifican XML, seis IDs únicos, padres/niveles, 24 casos sintéticos con positivos y negativos para LAB-001–005 y seis secuencias de correlación simplificada para LAB-006. Se ejecutan con `python -m unittest discover -s tests -v` (solo stdlib). **No son una ejecución del motor Wazuh ni una comprobación nativa del decodificador/PCRE2**.
-  - **Estado de ejecución:** GitHub Actions lanzó el workflow; resultado de CI pendiente de confirmar. Se documentó el procedimiento real `wazuh-logtest -v` para posteriores pruebas de integración con eventos de origen reales, no con los JSON sintéticos de esta suite.
+  - **Ejecución CI verificada (2026-12-02):** [GitHub Actions run 46932963517](https://github.com/manuelRamote/wazuh-blue-team-lab/actions/runs/46932963517) terminó en **`success`**; el job `static-rule-contracts` y el paso `Run synthetic contract tests` finalizaron correctamente. La batería de 24 casos de reglas de campo y seis escenarios de correlación simplificada es **sintética**; se comprobó su ejecución automatizada, no la interpretación de eventos por el motor Wazuh.
+  - **Alcance de cierre:** se cumple el criterio definido en M05 de pruebas ejecutables/documentadas con casos positivos y negativos, extensibles al resto. **Pendiente como mejora de integración:** reproducir un positivo y un negativo con eventos de origen válidos mediante `wazuh-logtest -v`; no se presenta esa prueba como realizada.
   - **Criterio de aceptación:** hay pruebas ejecutables/documentadas para al menos una regla con control positivo y negativo, extensibles al resto.
 
 ## P2 — Presentación para portfolio
@@ -97,6 +98,6 @@
 
 | 2026-12-02 | M04: creada guía de despliegue con configuración de Sysmon 1/3/13, canales Wazuh Sysmon/Security 4625, despliegue de reglas, versiones, puertos y limpieza | Documentación preparada; **pendiente validación end-to-end de un entorno nuevo** |
 
-| 2026-12-02 | M05: test suite Python + 30 escenarios sintéticos + workflow de GitHub Actions + guía de logtest nativo | Tests publicados; ejecución CI y validación nativa todavía por confirmar |
+| 2026-12-02 | M05: suite Python, 24 casos de condiciones de campo + 6 escenarios simplificados de correlación, GitHub Actions validado (run 46932963517 `success`) | **M05 completado para pruebas estáticas/sintéticas**; `wazuh-logtest` nativo queda como mejora de integración |
 
-> **Siguiente paso:** confirmar que GitHub Actions ejecuta satisfactoriamente los tests M05. Después validar al menos un positivo y negativo mediante `wazuh-logtest` con un evento de origen apropiado. M04 sigue pendiente únicamente de reconstrucción desde cero.
+> **Siguiente paso:** reforzar M05 con un positivo y negativo del **motor real** mediante `wazuh-logtest`, partiendo de un evento de origen adecuado y sin modificar las reglas instaladas. También siguen pendientes los controles M03, la recreación M04 en VMs nuevas y la revisión M07.
