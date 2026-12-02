@@ -62,7 +62,7 @@ This Sysmon filter records **any matching process** that connects to the lab ser
 | Destination port | `443` |
 | Description | `LAB-004 - Conexion HTTPS iniciada por PowerShell hacia servidor del laboratorio` |
 
-**Static hardening (2026-12-02):** The process-image regex now requires a Windows path separator immediately before the executable basename. The previous suffix-only regex could also match a different executable such as `C:\\Temp\\notpowershell.exe`. A synthetic negative fixture has been added for that name. **The revised XML has not yet been revalidated on the running Wazuh Manager**; the real positive alert documented below was generated before this improvement.
+**Static hardening (2026-12-02):** The process-image regex now requires a Windows path separator immediately before the executable basename. The previous suffix-only regex could also match a different executable such as `C:\Temp\notpowershell.exe`. A synthetic negative fixture has been added for that name. **The revised XML has not yet been revalidated on the running Wazuh Manager**; the real positive alert documented below was generated before this improvement.
 
 No MITRE ATT&CK technique is assigned: a simple HTTPS connection by PowerShell, without further context, does not justify a specific malicious-technique classification.
 
