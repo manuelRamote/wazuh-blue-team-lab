@@ -183,6 +183,17 @@
           }
         },
         {
+          "name": "prefix-spoofed PowerShell executable rejected",
+          "expected": false,
+          "parent_sid": "61605",
+          "fields": {
+            "win.eventdata.image": "C:\\Temp\\notpowershell.exe",
+            "win.eventdata.protocol": "tcp",
+            "win.eventdata.destinationIp": "192.168.56.10",
+            "win.eventdata.destinationPort": "443"
+          }
+        },
+        {
           "name": "wrong port",
           "expected": false,
           "parent_sid": "61605",
