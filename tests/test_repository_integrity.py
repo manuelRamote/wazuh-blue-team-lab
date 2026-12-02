@@ -106,7 +106,11 @@ class RepositoryIntegrityTests(unittest.TestCase):
                 target = (document.parent / unquote(parsed.path)).resolve()
                 with self.subTest(file=document.relative_to(ROOT).as_posix(), link=raw):
                     self.assertTrue(target.is_relative_to(ROOT), "Link exits repository")
-                    self.assertTrue(target.is_file(), f"Missing relative link target: {raw}")
+                    self.assertTrue(target.exists(), f"Missing relative link target: {raw}")
+                    if raw.endswith("/"):
+                        self.assertTrue(target.is_dir(), f"Expected directory: {raw}")
+                    else:
+                        self.assertTrue(target.is_file(), f"Expected file: {raw}")
 
     def test_every_png_is_referenced(self):
         report_text = "\n".join(
