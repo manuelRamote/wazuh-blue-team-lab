@@ -62,7 +62,7 @@ class RepositoryIntegrityTests(unittest.TestCase):
             self.assertIn(name, channels)
             self.assertEqual(channels[name].findtext("log_format"), "eventchannel")
         security_query = channels["Security"].findtext("query") or ""
-        self.assertNotRegex(security_query, r"EventID\\s*!=\\s*4625")
+        self.assertNotRegex(security_query, r"EventID\s*!=\s*4625")
         if security_query:
             self.assertIn("Event/System", security_query)
 
@@ -95,7 +95,7 @@ class RepositoryIntegrityTests(unittest.TestCase):
 
     def test_local_markdown_links_resolve(self):
         """Check relative paths; external destinations and URL anchors are out of scope."""
-        link_pattern = re.compile(r"!?(?:\\[[^\\]\\n]*\\])\\(([^)\\n]+)\\)")
+        link_pattern = re.compile(r"!?(?:\[[^\]\n]*\])\(([^)\n]+)\)")
         for document in sorted(ROOT.rglob("*.md")):
             text = document.read_text(encoding="utf-8")
             for match in link_pattern.finditer(text):
@@ -109,7 +109,7 @@ class RepositoryIntegrityTests(unittest.TestCase):
                     self.assertTrue(target.is_file(), f"Missing relative link target: {raw}")
 
     def test_every_png_is_referenced(self):
-        report_text = "\\n".join(
+        report_text = "\n".join(
             path.read_text(encoding="utf-8")
             for folder in ("test-cases", "evidence")
             for path in (ROOT / folder).glob("*.md")
