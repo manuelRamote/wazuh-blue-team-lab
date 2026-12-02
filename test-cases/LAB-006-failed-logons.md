@@ -1,6 +1,6 @@
 # LAB-006 — Correlación de intentos fallidos de inicio de sesión (Windows 4625 + Wazuh)
 
-**Estado:** Detección end-to-end **validada el 2026-12-01**. Se observaron cinco fallos de autenticación controlados y una alerta de correlación personalizada `100150` (nivel 10) en Wazuh Dashboard. También está validado el control negativo de cuatro fallos consecutivos sin correlación (2026-12-01), y se ha contrastado el campo `targetUserName` del evento `100150` en el histórico JSON (2026-12-02). Quedan pendientes el aislamiento entre usuarios, la separación temporal y más pruebas de falsos positivos.
+**Estado:** Detección end-to-end **validada el 2026-12-01**. Se observaron cinco fallos de autenticación controlados y una alerta de correlación personalizada `100150` (nivel 10) en Wazuh Dashboard. También está validado el control negativo de cuatro fallos consecutivos sin correlación (2026-12-01), y se ha contrastado el campo `targetUserName` del evento `100150` en el histórico JSON (2026-12-02). También está validado el control negativo de cinco fallos separados por más de 60 segundos (2026-12-02). Quedan pendientes el aislamiento entre usuarios y otros controles de falsos positivos.
 
 ## Objetivo
 
@@ -126,6 +126,26 @@ Se localizó el histórico sin comprimir `/var/ossec/logs/alerts/2026/Dec/ossec-
 
 **Conclusión limitada:** se confirma que el evento de correlación almacenado contiene `targetUserName = WazuhLab006`, procede de un evento `4625` y corresponde al agente `Win11-SOC-LAB`. No demuestra por sí solo aislamiento de la correlación entre varias cuentas, por lo que la prueba con dos usuarios continúa pendiente.
 
+## Control negativo validado — cinco fallos separados por más de 60 segundos (2026-12-02)
+
+**Objetivo:** comprobar que cinco errores de autenticación de un mismo usuario no activan `100150` cuando ninguno de los intentos cae en la misma ventana temporal de 60 segundos que los anteriores.
+
+Se ejecutaron cinco intentos fallidos con `Start-Process -Credential` contra la cuenta local `WazuhLab006`, con intervalos controlados mediante `Start-Sleep -Seconds 75`. La consola Windows mostró los cinco intentos aproximadamente a las **17:08:31**, **17:09:46**, **17:10:59**, **17:12:15** y **17:13:36** (hora española de la VM).
+
+**Verificación Windows Security:** una consulta `Get-WinEvent`, filtrando el evento `4625`, el usuario y el periodo `2026-12-02 17:08–17:15`, devolvió **cinco eventos** a las 17:08:31, 17:09:46, 17:10:59, 17:12:15 y 17:13:36.
+
+**Verificación Wazuh Manager:** se consultó el histórico `/var/ossec/logs/alerts/2026/Dec/ossec-alerts-02.json` con `jq`, filtrando el agente `Win11-SOC-LAB`, el periodo UTC **16:08–16:16**, y las reglas `60122` y `100150`. Se observaron exactamente estas cinco alertas:
+
+| Timestamp UTC (Wazuh) | Rule ID | targetUserName |
+|---|---|---|
+| 2026-12-02T16:08:33.682+0000 | `60122` | `WazuhLab006` |
+| 2026-12-02T16:09:48.806+0000 | `60122` | `WazuhLab006` |
+| 2026-12-02T16:11:03.833+0000 | `60122` | `WazuhLab006` |
+| 2026-12-02T16:12:18.896+0000 | `60122` | `WazuhLab006` |
+| 2026-12-02T16:13:33.885+0000 | `60122` | `WazuhLab006` |
+
+**Resultado:** **5 eventos Windows 4625**, **5 alertas integradas 60122** y **0 alertas de correlación 100150** en el histórico consultado. **Control negativo superado**, dentro de las condiciones y del intervalo de la prueba. Las capturas Windows y Ubuntu fueron proporcionadas durante la ejecución; **pendiente incorporarlas a `evidence/`** si se requiere respaldo visual público en GitHub.
+
 ## Control negativo validado — cuatro fallos en menos de 60 segundos
 
 **Fecha:** 2026-12-01. Se ejecutaron cuatro intentos fallidos con `WazuhLab006` mediante `Start-Process -Credential`. En el endpoint se observaron **cuatro eventos Windows Security 4625** entre **19:31:44** y **19:31:47** (hora mostrada por Windows). Wazuh Threat Hunting, sin filtro de regla y en una ventana de 15 minutos, mostró **cuatro alertas 60122 nuevas** asociadas al agente `Win11-SOC-LAB`, a las **19:31:46.291**, **19:31:47.291**, **19:31:47.303** y **19:31:49.052** (hora del Dashboard). Los otros cinco resultados visibles en esa ventana corresponden a instantes anteriores y no forman parte de esta ronda.
@@ -186,5 +206,5 @@ Disable-LocalUser -Name "WazuhLab006"
 1. **Completado (2026-12-01):** prueba negativa de cuatro intentos en 60 segundos (sin alerta 100150).
 2. **Pendiente:** separación por cuentas: fallos repartidos entre dos usuarios (sin correlación cruzada).
 3. **Completado (2026-12-02):** revisión JSON: `data.win.eventdata.targetUserName = WazuhLab006`, marca temporal exacta, agente y Event ID 4625.
-4. **Pendiente:** cinco fallos separados por más de 60 segundos sin alerta 100150.
-4. Ajustes y medidas para reducir falsos positivos, documentación de los resultados.
+4. **Completado (2026-12-02):** cinco fallos separados por más de 60 segundos, cinco eventos 4625, cinco alertas 60122 y ninguna 100150 en el histórico de la franja.
+5. **Pendiente:** ajustes y medidas adicionales para reducir falsos positivos.
