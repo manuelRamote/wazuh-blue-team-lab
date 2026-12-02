@@ -1,6 +1,6 @@
 # LAB-006 — Correlación de intentos fallidos de inicio de sesión (Windows 4625 + Wazuh)
 
-**Estado:** Detección end-to-end **validada el 2026-12-01**. Se observaron cinco fallos de autenticación controlados y una alerta de correlación personalizada `100150` (nivel 10) en Wazuh Dashboard. No se ha realizado todavía una validación independiente de aislamiento por usuario, controles negativos o falsos positivos.
+**Estado:** Detección end-to-end **validada el 2026-12-01**. Se observaron cinco fallos de autenticación controlados y una alerta de correlación personalizada `100150` (nivel 10) en Wazuh Dashboard. También está validado el control negativo de cuatro fallos consecutivos sin correlación (2026-12-01), y se ha contrastado el campo `targetUserName` del evento `100150` en el histórico JSON (2026-12-02). Quedan pendientes el aislamiento entre usuarios, la separación temporal y más pruebas de falsos positivos.
 
 ## Objetivo
 
@@ -116,6 +116,16 @@ sudo systemctl is-active wazuh-manager
 
 El quinto intento es coherente con la activación de la regla de correlación en lugar de producir otra alerta integrada individual en esa ronda. Esta interpretación se basa en los resultados visibles del Dashboard.
 
+## Comprobación del evento histórico y del campo de correlación — 2026-12-02
+
+Se localizó el histórico sin comprimir `/var/ossec/logs/alerts/2026/Dec/ossec-alerts-01.json` y se consultó con `jq` la regla `100150`, extrayendo `data.win.eventdata.targetUserName` y `data.win.system.eventID`. **Salida observada:**
+
+```json
+{"timestamp":"2026-12-01T18:05:55.302+0000","agent":"Win11-SOC-LAB","rule_id":"100150","usuario":"WazuhLab006","evento":"4625"}
+```
+
+**Conclusión limitada:** se confirma que el evento de correlación almacenado contiene `targetUserName = WazuhLab006`, procede de un evento `4625` y corresponde al agente `Win11-SOC-LAB`. No demuestra por sí solo aislamiento de la correlación entre varias cuentas, por lo que la prueba con dos usuarios continúa pendiente.
+
 ## Control negativo validado — cuatro fallos en menos de 60 segundos
 
 **Fecha:** 2026-12-01. Se ejecutaron cuatro intentos fallidos con `WazuhLab006` mediante `Start-Process -Credential`. En el endpoint se observaron **cuatro eventos Windows Security 4625** entre **19:31:44** y **19:31:47** (hora mostrada por Windows). Wazuh Threat Hunting, sin filtro de regla y en una ventana de 15 minutos, mostró **cuatro alertas 60122 nuevas** asociadas al agente `Win11-SOC-LAB`, a las **19:31:46.291**, **19:31:47.291**, **19:31:47.303** y **19:31:49.052** (hora del Dashboard). Los otros cinco resultados visibles en esa ventana corresponden a instantes anteriores y no forman parte de esta ronda.
@@ -148,12 +158,12 @@ Las siguientes imágenes corresponden a **capturas reales del laboratorio** (Win
 
 ![LAB-006: Panel MITRE ATT&CK T1110 para la regla de correlación](../evidence/LAB-006-wazuh-mitre.png)
 
-**Trazabilidad:** los archivos PNG están versionados en `evidence/` y las condiciones/observaciones técnicas están documentadas en las secciones anteriores. La correspondencia exacta del campo `targetUserName` con cada evento de correlación continúa pendiente de validación adicional.
+**Trazabilidad:** los archivos PNG están versionados en `evidence/` y las condiciones/observaciones técnicas están documentadas en las secciones anteriores. El evento histórico de la alerta `100150` se verificó el 2026-12-02: `targetUserName` es `WazuhLab006` y `eventID` es `4625`. Falta comprobar el aislamiento entre dos usuarios distintos.
 
 ## Interpretación SOC y limitaciones
 
 - La alerta **sugiere** fuerza bruta, pero también puede deberse a errores humanos, scripts con credenciales obsoletas o problemas de sincronización.
-- No se ha confirmado aún, examinando el evento JSON expandido, que todas las coincidencias tuvieran efectivamente el mismo `targetUserName`; aunque la condición está escrita en la regla, faltan pruebas positivas/negativas con **dos usuarios diferentes**.
+- El evento JSON de la correlación confirma `targetUserName = WazuhLab006` para la alerta `100150`, pero **no se han inspeccionado individualmente todos los eventos previos que contribuyeron al umbral**; faltan pruebas negativas con **dos usuarios diferentes**.
 - La agrupación prevista es por nombre de usuario de destino. Sería deseable probar también separación por host, IP de origen y particularidades de las cuentas de dominio.
 - La cobertura depende de que Security 4625 se recoja, Wazuh evalúe el evento con 60122 y el Manager tenga la regla personalizada cargada.
 - El umbral 5/60 necesita ajustes según tasa normal de errores, exposición del sistema y bloqueos de cuenta.
@@ -173,7 +183,8 @@ Disable-LocalUser -Name "WazuhLab006"
 
 ## Posibles mejoras
 
-1. Prueba negativa: cuatro intentos en 60 segundos (sin regla 100150).
-2. Separación por cuentas: fallos repartidos entre dos usuarios (sin correlación cruzada).
-3. Revisión JSON: confirmar `data.win.eventdata.targetUserName` y la marca temporal exacta.
+1. **Completado (2026-12-01):** prueba negativa de cuatro intentos en 60 segundos (sin alerta 100150).
+2. **Pendiente:** separación por cuentas: fallos repartidos entre dos usuarios (sin correlación cruzada).
+3. **Completado (2026-12-02):** revisión JSON: `data.win.eventdata.targetUserName = WazuhLab006`, marca temporal exacta, agente y Event ID 4625.
+4. **Pendiente:** cinco fallos separados por más de 60 segundos sin alerta 100150.
 4. Ajustes y medidas para reducir falsos positivos, documentación de los resultados.
