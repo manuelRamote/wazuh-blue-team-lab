@@ -1,6 +1,6 @@
 # LAB-006 — Correlación de intentos fallidos de inicio de sesión (Windows 4625 + Wazuh)
 
-**Estado:** Detección end-to-end **validada el 2026-12-01**. Se observaron cinco fallos de autenticación controlados y una alerta de correlación personalizada `100150` (nivel 10) en Wazuh Dashboard. También está validado el control negativo de cuatro fallos consecutivos sin correlación (2026-12-01), y se ha contrastado el campo `targetUserName` del evento `100150` en el histórico JSON (2026-12-02). También está validado el control negativo de cinco fallos separados por más de 60 segundos (2026-12-02). Quedan pendientes el aislamiento entre usuarios y otros controles de falsos positivos.
+**Estado:** Detección end-to-end **validada el 2026-12-01**. Se observaron cinco fallos de autenticación controlados y una alerta de correlación personalizada `100150` (nivel 10) en Wazuh Dashboard. También está validado el control negativo de cuatro fallos consecutivos sin correlación (2026-12-01), y se ha contrastado el campo `targetUserName` del evento `100150` en el histórico JSON (2026-12-02). También está validado el control negativo de cinco fallos separados por más de 60 segundos (2026-12-02). El control negativo de mezcla entre dos usuarios se validó el 2026-12-02 (2+3 fallos, cero alertas 100150). Quedan pendientes limpiar las cuentas temporales, subir la captura de esta prueba y realizar ajustes adicionales para escenarios productivos.
 
 ## Objetivo
 
@@ -33,7 +33,7 @@ Técnica asociada: [MITRE ATT&CK T1110 — Brute Force](https://attack.mitre.org
 | Agrupación | `same_field: win.eventdata.targetUserName` |
 | ATT&CK | `T1110` — Brute Force |
 
-La regla fue incluida en `/var/ossec/etc/rules/local_rules.xml`. Su activación posterior demuestra que el motor la cargó y que el escenario positivo produjo una correlación. **No se ha verificado por separado** la independencia de los contadores entre cuentas distintas.
+La regla fue incluida en `/var/ossec/etc/rules/local_rules.xml`. Su activación posterior demuestra que el motor la cargó y que el escenario positivo produjo una correlación. El escenario negativo con dos cuentas diferentes se comprobó el 2026-12-02 y no generó correlación cruzada; esto valida el comportamiento para los datos de este ensayo, pero no sustituye pruebas de otras variantes de identidad.
 
 ### Instalación y verificación
 
@@ -126,6 +126,24 @@ Se localizó el histórico sin comprimir `/var/ossec/logs/alerts/2026/Dec/ossec-
 
 **Conclusión limitada:** se confirma que el evento de correlación almacenado contiene `targetUserName = WazuhLab006`, procede de un evento `4625` y corresponde al agente `Win11-SOC-LAB`. No demuestra por sí solo aislamiento de la correlación entre varias cuentas, por lo que la prueba con dos usuarios continúa pendiente.
 
+## Control negativo validado — dos usuarios dentro de 60 segundos (2026-12-02)
+
+**Objetivo:** comprobar que la regla `100150`, cuyo `same_field` es `win.eventdata.targetUserName`, no correlaciona entre sí cinco fallos que pertenecen a usuarios distintos.
+
+Se creó la cuenta temporal local no administrativa `WazuhLab007` (comprobada como `Enabled=True`) y se ejecutaron cinco intentos con una contraseña incorrecta, repartidos entre `WazuhLab006` y `WazuhLab007` en la VM Windows 11 de laboratorio. PowerShell mostró intentos a las **17:17:32**, **17:17:34**, **17:17:37**, **17:17:39** y **17:17:41**, respectivamente.
+
+Se verificó en el Manager el histórico `/var/ossec/logs/alerts/2026/Dec/ossec-alerts-02.json` con `jq`, filtrando el agente `Win11-SOC-LAB`, las reglas `60122` y `100150`, y el intervalo UTC `2026-12-02T16:17:20`–`16:19:00`.
+
+| Timestamp UTC (Wazuh) | Rule ID | targetUserName |
+|---|---|---|
+| 2026-12-02T16:17:31.206+0000 | `60122` | `WazuhLab006` |
+| 2026-12-02T16:17:33.217+0000 | `60122` | `WazuhLab007` |
+| 2026-12-02T16:17:35.224+0000 | `60122` | `WazuhLab007` |
+| 2026-12-02T16:17:37.248+0000 | `60122` | `WazuhLab006` |
+| 2026-12-02T16:17:39.268+0000 | `60122` | `WazuhLab007` |
+
+**Resultado:** cinco alertas `60122` (2 de `WazuhLab006` y 3 de `WazuhLab007`) y **ninguna alerta `100150`** en el intervalo examinado. **Control negativo de agrupación por usuario superado** en las condiciones observadas. La salida de PowerShell y la captura de la consulta `jq` fueron aportadas durante la prueba; las capturas siguen **pendientes de subirse a `evidence/`**.
+
 ## Control negativo validado — cinco fallos separados por más de 60 segundos (2026-12-02)
 
 **Objetivo:** comprobar que cinco errores de autenticación de un mismo usuario no activan `100150` cuando ninguno de los intentos cae en la misma ventana temporal de 60 segundos que los anteriores.
@@ -178,12 +196,12 @@ Las siguientes imágenes corresponden a **capturas reales del laboratorio** (Win
 
 ![LAB-006: Panel MITRE ATT&CK T1110 para la regla de correlación](../evidence/LAB-006-wazuh-mitre.png)
 
-**Trazabilidad:** los archivos PNG están versionados en `evidence/` y las condiciones/observaciones técnicas están documentadas en las secciones anteriores. El evento histórico de la alerta `100150` se verificó el 2026-12-02: `targetUserName` es `WazuhLab006` y `eventID` es `4625`. Falta comprobar el aislamiento entre dos usuarios distintos.
+**Trazabilidad:** los archivos PNG están versionados en `evidence/` y las condiciones/observaciones técnicas están documentadas en las secciones anteriores. El evento histórico de la alerta `100150` se verificó el 2026-12-02: `targetUserName` es `WazuhLab006` y `eventID` es `4625`. La separación entre dos usuarios se comprobó el 2026-12-02 mediante un control negativo con cinco fallos repartidos (2+3), sin generar regla 100150.
 
 ## Interpretación SOC y limitaciones
 
 - La alerta **sugiere** fuerza bruta, pero también puede deberse a errores humanos, scripts con credenciales obsoletas o problemas de sincronización.
-- El evento JSON de la correlación confirma `targetUserName = WazuhLab006` para la alerta `100150`, pero **no se han inspeccionado individualmente todos los eventos previos que contribuyeron al umbral**; faltan pruebas negativas con **dos usuarios diferentes**.
+- El evento JSON de la correlación confirma `targetUserName = WazuhLab006` para la alerta `100150`, pero **no se han inspeccionado individualmente todos los eventos previos que contribuyeron al umbral**; el escenario con **dos usuarios diferentes** se ensayó sin correlación cruzada; no se ha validado exhaustivamente la separación entre hosts, dominios o variaciones de representación del nombre.
 - La agrupación prevista es por nombre de usuario de destino. Sería deseable probar también separación por host, IP de origen y particularidades de las cuentas de dominio.
 - La cobertura depende de que Security 4625 se recoja, Wazuh evalúe el evento con 60122 y el Manager tenga la regla personalizada cargada.
 - El umbral 5/60 necesita ajustes según tasa normal de errores, exposición del sistema y bloqueos de cuenta.
@@ -191,20 +209,22 @@ Las siguientes imágenes corresponden a **capturas reales del laboratorio** (Win
 
 ## Buenas prácticas y limpieza
 
-Usar solo la máquina de laboratorio. No almacenar contraseñas en archivos ni repositorios. Después de las pruebas, deshabilitar o eliminar la cuenta temporal si ya no es necesaria:
+Usar solo la máquina de laboratorio. No almacenar contraseñas en archivos ni repositorios. **Tras terminar los controles negativos del 2026-12-02**, deshabilitar las dos cuentas temporales desde PowerShell elevado y verificar su estado:
 
 ```powershell
 Disable-LocalUser -Name "WazuhLab006"
-# O, cuando no se necesite:
-# Remove-LocalUser -Name "WazuhLab006"
+Disable-LocalUser -Name "WazuhLab007"
+Get-LocalUser -Name "WazuhLab006", "WazuhLab007" | Select-Object Name, Enabled
 ```
 
-**Estado comprobado (2026-12-01):** `Get-LocalUser` devolvió `WazuhLab006`, `Enabled=True`, descripción `Usuario de pruebas para laboratorio Wazuh`. Se conserva habilitada de forma intencionada para las pruebas negativas de correlación del punto M03 del [plan de mejora](../ROADMAP.md). **Pendiente:** deshabilitarla o eliminarla al concluir esas pruebas. No se ha afirmado que esté limpia o deshabilitada.
+Esta limpieza está **pendiente de ejecución y confirmación por el usuario**; no se afirma todavía que ninguna cuenta haya sido deshabilitada.
+
+**Estado comprobado (2026-12-01):** `Get-LocalUser` devolvió `WazuhLab006`, `Enabled=True`, descripción `Usuario de pruebas para laboratorio Wazuh`. Se conservó habilitada durante los controles del punto M03 del [plan de mejora](../ROADMAP.md); también se creó `WazuhLab007`, inicialmente habilitada, para el ensayo cruzado del 2026-12-02. **Pendiente:** confirmar la deshabilitación de ambas cuentas. No se ha afirmado aún que estén deshabilitadas.
 
 ## Posibles mejoras
 
 1. **Completado (2026-12-01):** prueba negativa de cuatro intentos en 60 segundos (sin alerta 100150).
-2. **Pendiente:** separación por cuentas: fallos repartidos entre dos usuarios (sin correlación cruzada).
+2. **Completado (2026-12-02):** separación por cuentas: cinco fallos repartidos entre dos usuarios (dos y tres), sin correlación cruzada.
 3. **Completado (2026-12-02):** revisión JSON: `data.win.eventdata.targetUserName = WazuhLab006`, marca temporal exacta, agente y Event ID 4625.
 4. **Completado (2026-12-02):** cinco fallos separados por más de 60 segundos, cinco eventos 4625, cinco alertas 60122 y ninguna 100150 en el histórico de la franja.
 5. **Pendiente:** ajustes y medidas adicionales para reducir falsos positivos.
