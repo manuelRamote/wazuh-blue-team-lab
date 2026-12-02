@@ -138,7 +138,13 @@ Rule files are **standalone Wazuh `<group>` blocks** for the Manager; they are n
 
 **On the existing lab, these rules are already installed. Do not reinstall them merely to verify this guide.**
 
-1. Clone the private GitHub repository on an authorized workstation, then transfer its `detections/` directory onto the **new** Ubuntu server. Alternatively, download the six rule XML files using authorized GitHub access. Avoid embedding GitHub tokens in commands or storing them in the repository.
+1. Clone the **public** repository on an authorized workstation, then transfer its `detections/` directory onto the **new** Ubuntu server. For example, on a machine with Git installed:
+
+   ~~~bash
+   git clone https://github.com/manuelRamote/wazuh-blue-team-lab.git
+   ~~~
+
+   Alternatively, download the six XML files directly from GitHub. Public read access does not require a GitHub access token. Do not copy credential material into this repository.
 2. Check whether any target ID already exists. The following scan is **read-only**:
 
    ~~~bash
@@ -220,7 +226,7 @@ For historical daily files, use `/var/ossec/logs/alerts/YYYY/Mon/ossec-alerts-DD
 
 - **Backup before changing** Sysmon, Windows agent `ossec.conf`, or existing Wazuh rule files. Avoid reinstalling working services.
 - Test only on **authorized, disposable VMs**. Windows event auditing and process logging can increase resource usage. Do not copy this high-volume process collection filter into a production workstation.
-- Do not commit the real Windows agent `ossec.conf`, `client.keys`, raw `alerts.json`, certificates, indexer credentials, passwords, private IP inventories, or VM disks.
+- Do not commit the real Windows agent `ossec.conf`, `client.keys`, raw `alerts.json`, certificates, indexer credentials, passwords, actual infrastructure inventories, or VM disks. The documented `192.168.56.x` host-only addresses are intentionally **lab examples** and should not be reused as public infrastructure targets.
 - LAB-003 changes Run/RunOnce **persistence** locations. LAB-005 creates a **scheduled task**. LAB-006 creates temporary accounts and generates failed logons subject to Windows lockout policy. Complete the documented cleanup for each.
 - On the tested lab, the manager's `<logall>no</logall>` and `<logall_json>no</logall_json>` were confirmed on **2026-12-01**. Do not enable all-event archiving on a shared system merely to reproduce screenshots.
 - Restore the previous Sysmon/agent configs from your own backups if changing VM use case; verify service status and event flow after rollback.
