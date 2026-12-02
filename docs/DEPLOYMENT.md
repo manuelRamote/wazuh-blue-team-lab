@@ -130,6 +130,8 @@ Rule files are **standalone Wazuh `<group>` blocks** for the Manager; they are n
 
 5. In Wazuh Dashboard → **Agents**, confirm that the endpoint is enrolled and shown as **active**. A Windows Security 4625 event also requires the Windows audit policy to record failed logons; confirm that audit setting before running LAB-006.
 
+**Read-only comparison against the working endpoint (2026-12-02):** `Get-Service WazuhSvc` returned `Running`. `Get-WinEvent -ListLog 'Microsoft-Windows-Sysmon/Operational'` reported `IsEnabled=True` with **4,908** retained records. A PowerShell search of the installed agent's `ossec.conf` found the Sysmon channel location at line **31** and the `Security` channel location at line **36**. This verifies that both channel names appear in the actual file; their full surrounding `<localfile>` blocks, current `<log_format>` values and the **effective Sysmon filtering configuration** still require inspection. The successful LAB-001–006 test reports independently demonstrate event ingestion/detection in the original environment; they do not prove that these example files were reapplied or that a fresh deployment was rebuilt.
+
 ## 5. Install the six Wazuh detection rules (fresh Manager only)
 
 **On the existing lab, these rules are already installed. Do not reinstall them merely to verify this guide.**
