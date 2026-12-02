@@ -32,8 +32,11 @@ The same command is configured in [.github/workflows/validate-detections.yml](..
 | Reference configuration | Sysmon and agent XML parse successfully; required event channels and basic filters exist |
 | ATT&CK metadata | The six committed rules preserve their declared technique IDs or deliberately omit them |
 | Repository integrity | Local Markdown links resolve; all case reports link to their detection XML; PNG evidence is referenced |
+| Artifact guardrail | Obvious raw log, key, credential-container, packet-capture and VM disk filenames are rejected (not a full secret scan) |
 
-**Current fixture set:** 24 synthetic field-condition cases for LAB-001–005 plus six simplified LAB-006 sequence scenarios, stored in [fixtures/synthetic_cases.json](fixtures/synthetic_cases.json).
+**Current fixture set:** 25 synthetic field-condition cases for LAB-001–005 plus six simplified LAB-006 sequence scenarios, stored in [fixtures/synthetic_cases.json](fixtures/synthetic_cases.json).
+
+The additional LAB-004 negative fixture models `C:\\Temp\\notpowershell.exe` targeting the same lab IP and port. It guards against accidental regex matching of executable-name suffixes and is **not** evidence of a Windows/Wazuh end-to-end test.
 
 All fixture names and host/user strings are **invented demonstration data** or deliberately generic lab identifiers. They are **not exports of raw Security/Sysmon logs**. There are no passwords, security IDs, API tokens, client keys or real user identifiers in the fixtures.
 
