@@ -46,13 +46,13 @@
 
 ## P2 — Presentación para portfolio
 
-- [ ] **M06 — Mejorar README principal y arquitectura.**
+- [x] **M06 — Mejorar README principal y arquitectura.**
   - Tabla-resumen de seis detecciones: datos, regla, ATT&CK, severidad, estado, prueba y enlace.
   - Actualizar diagrama para mostrar **Security 4625** además de los eventos Sysmon.
   - Explicar nivel de madurez: pruebas de laboratorio validadas, no reglas listas para producción.
   - Unificar idioma principal y revisar ortografía, consistencia y nomenclatura.
   - **Avance 2026-12-02:** README reestructurado en inglés con resumen inmediato, matriz de las seis detecciones (fuente, ID, severidad, ATT&CK, validación y enlaces), pruebas negativas destacadas, alcance y limitaciones. Diagrama SVG actualizado con **Sysmon 1/3/13 y Windows Security 4625 como fuentes diferenciadas**. Los 22 enlaces locales únicos del README apuntan a rutas existentes y el SVG pasó una comprobación estructural de etiquetas.
-  - **Pendiente para cerrar M06:** homogeneizar el idioma y nomenclatura de los informes de prueba, que actualmente mezclan inglés y español; revisión visual final del SVG en GitHub.
+  - **Cierre 2026-12-02:** los **seis informes** usan inglés como idioma principal y ocho secciones uniformes (`Objective`, `Environment and telemetry`, `Detection logic`, `Test procedure`, `Observed results`, `Visual evidence`, `Limitations and next steps`, `Cleanup and evidence handling`). Los textos literales de reglas, salidas y comandos se mantienen en su idioma original para conservar trazabilidad. LAB-006 se tradujo manteniendo las marcas temporales, los campos, los resultados y las nueve capturas. **45 enlaces** y **32 imágenes referenciadas** en los seis informes, sin rutas locales rotas en la comprobación; se comprobó también la estructura de encabezados y el equilibrio básico de delimitadores de código. El usuario revisó positivamente el aspecto general del README y la arquitectura.
   - **Criterio de aceptación:** un visitante entiende el valor del laboratorio en menos de un minuto.
 
 - [ ] **M07 — Preparar publicación segura y metadatos de GitHub.**
@@ -84,4 +84,6 @@
 
 | 2026-12-02 | M06: README reorganizado con matriz de seis detecciones y estado preciso; SVG actualizado con Sysmon 1/3/13 y Windows Security 4625; enlaces y etiquetas SVG comprobados | Parcial: pendiente unificar idioma de todos los test cases y revisión visual final |
 
-> **Siguiente paso:** revisar visualmente en GitHub el README y el diagrama actualizado; después unificar los informes de prueba (M06) o continuar los controles pendientes de LAB-001 a LAB-005 (M03). Los trabajos de reproducibilidad, automatización y publicación segura siguen en M04–M07.
+| 2026-12-02 | M06: seis informes homogeneizados en inglés y ocho secciones comunes; LAB-006 traducido conservando los hallazgos; 45 enlaces y 32 evidencias comprobados sin rutas locales rotas | **M06 completado** |
+
+> **Siguiente paso:** continuar M03 con los controles negativos pendientes de LAB-001 a LAB-005 o M04 con la configuración reproducible de Sysmon/Wazuh. M07 (revisión de secretos y publicación) sigue pendiente.
