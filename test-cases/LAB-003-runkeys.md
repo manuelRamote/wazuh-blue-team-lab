@@ -1,12 +1,19 @@
-# LAB-003 — Detecting Windows Registry Run/RunOnce persistence with Sysmon and Wazuh
+# LAB-003 — Registry Run and RunOnce values
 
-**Status:** Custom rule `100122` successfully validated for both Windows **Run** and **RunOnce** value modifications on **2026-12-01**. Negative-control testing and production tuning are still pending.
+| Field | Verified information |
+|---|---|
+| Data source | Sysmon Event ID `13` (Registry Value Set) |
+| Custom rule / level | `100122` / **8** |
+| MITRE ATT&CK | [T1547.001 — Registry Run Keys / Startup Folder](https://attack.mitre.org/techniques/T1547/001/) |
+| Validation | Positive Run **and** RunOnce tests confirmed on **2026-12-01**; unrelated-path negative test still pending |
+
+> **Scope:** Authorized, isolated VirtualBox testing. Observed behavior is not evidence of malicious intent.
 
 ## Objective
 
 Identify changes to auto-start registry values associated with **MITRE ATT&CK T1547.001 — Registry Run Keys / Startup Folder**. The controlled demonstrations point current-user Run and RunOnce values to the legitimate `notepad.exe` application. No malicious software is deployed.
 
-## Environment
+## Environment and telemetry
 
 - Windows 11 Enterprise LTSC 2024 evaluation endpoint (`Win11-SOC-LAB`)
 - Wazuh Agent 4.14.10, agent ID `001`
@@ -14,7 +21,7 @@ Identify changes to auto-start registry values associated with **MITRE ATT&CK T1
 - Wazuh Manager / Indexer / Dashboard 4.14.10 on Ubuntu Server
 - VirtualBox Host-only test network
 
-## Telemetry prerequisites
+**Telemetry prerequisites**
 
 Sysmon **Event ID 13** (`Registry value set`) must be collected. The original installation had **no custom filtering rules installed**, so Event ID 13 was initially not observed. A test Sysmon XML configuration was applied, retaining process creation events while adding filters for the registry values under `CurrentVersion\Run\` and `CurrentVersion\RunOnce\`.
 
@@ -30,7 +37,7 @@ An observed test event included these fields:
 
 The registry path was observed with repeated backslash characters in the data delivered to the Wazuh rule evaluation. The deployed regex accommodates one or more backslashes between path components.
 
-## Custom detection
+## Detection logic
 
 [Final LAB-003 XML](../detections/LAB-003-runkeys.xml)
 
@@ -46,7 +53,9 @@ The registry path was observed with repeated backslash characters in the data de
 
 The rule depends on the native Wazuh `92300` persistence-registry detection and narrows its result to paths ending in an auto-start value under `Run` or `RunOnce`.
 
-## Reproduction — controlled test
+## Test procedure
+
+### Run test
 
 1. Install the XML as `/var/ossec/etc/rules/lab003_runkeys.xml` on Wazuh Manager.
 2. Validate and restart:
@@ -71,18 +80,7 @@ The rule depends on the native Wazuh `92300` persistence-registry detection and 
    ```
    Do not log out/reboot with the auto-start test value still configured.
 
-## Verified outcome
-
-On **2026-12-01**, `alerts.json` contained a **new** alert with:
-
-- **Rule ID** `100122`, severity `8`
-- **Description:** `LAB-003 - Modificacion de clave Run/RunOnce por C:\\WINDOWS\\system32\\WindowsPowerShell\\v1.0\\PowerShell_ISE.exe`
-- **Target value name:** `WazuhLab003Regex`
-- **ATT&CK technique:** `T1547.001`
-
-This validates the **Run** test value, while a later independent **RunOnce** test confirmed that the same final rule detects a modification of `WazuhLab003RunOnce` (Sysmon ID `13`, event type `SetValue`, rule `100122`, level `8`). The screenshots and archived event confirm end-to-end detection, not malicious intent or comprehensive production coverage.
-
-## RunOnce validation — independent test
+### RunOnce test
 
 The RunOnce value did not initially exist on the lab endpoint, so the first attempted test did not generate the expected registry event. After creating the missing registry key, the same detection rule triggered for `RunOnce`:
 
@@ -106,7 +104,18 @@ Get-ItemPropertyValue -Path $runOnceKey -Name 'WazuhLab003RunOnce'
 
 **Cleanup:** remove the `WazuhLab003RunOnce` value after the test. The `RunOnce` key itself may be removed *only if it was created specifically for this test and contains no other values or subkeys*. The registry cleanup and restoration of `logall_json=no` should be verified before closing the environment.
 
-## Investigation: why the first attempts did not alert
+## Observed results
+
+On **2026-12-01**, `alerts.json` contained a **new** alert with:
+
+- **Rule ID** `100122`, severity `8`
+- **Description:** `LAB-003 - Modificacion de clave Run/RunOnce por C:\\WINDOWS\\system32\\WindowsPowerShell\\v1.0\\PowerShell_ISE.exe`
+- **Target value name:** `WazuhLab003Regex`
+- **ATT&CK technique:** `T1547.001`
+
+This validates the **Run** test value, while a later independent **RunOnce** test confirmed that the same final rule detects a modification of `WazuhLab003RunOnce` (Sysmon ID `13`, event type `SetValue`, rule `100122`, level `8`). The screenshots and archived event confirm end-to-end detection, not malicious intent or comprehensive production coverage.
+
+### Initial detection troubleshooting
 
 1. **Sysmon visibility:** Initial tests did not produce Event ID 13, because registry filtering was not configured. Applying a targeted Sysmon XML filter made these events available.
 2. **Data ingestion:** Temporary `<logall_json>yes</logall_json>` in Wazuh Manager exposed archived Event ID 13 records. They reached the Manager with decoder `windows_eventchannel`.
@@ -115,7 +124,7 @@ Get-ItemPropertyValue -Path $runOnceKey -Name 'WazuhLab003RunOnce'
 
 These are **observations from this lab**, not proof of a Wazuh product defect. The earlier attempts, one successful native `reg.exe` rule `92302` test, and the final custom alert were used to narrow the issue.
 
-## Evidence
+## Visual evidence
 
 ### Wazuh Dashboard — Threat Hunting (diagnostic validation)
 
@@ -139,10 +148,14 @@ These are **authentic screenshots from Wazuh Dashboard**, captured during the fi
 
 ![LAB-003 validated alert in the Manager](../evidence/LAB-003-rule-alert-output-sanitized.png)
 
-## Limitations and follow-up
+## Limitations and next steps
 
 - Both **Run** and **RunOnce** test modifications are verified end-to-end. Add negative-control testing (e.g. changes to unrelated registry paths) and broader edge cases before claiming production-ready coverage.
 - Registry auto-start entries are used legitimately by software. Production detections need tuning for signed software, trusted applications, user context, prevalence, and accompanying suspicious behavior.
 - **Archiving state checked (2026-12-01):** `sudo grep -nE '<logall>|<logall_json>' /var/ossec/etc/ossec.conf` returned `<logall>no</logall>` and `<logall_json>no</logall_json>` (lines 11–12). No change is necessary for these settings. The check confirms configured values, not an independently observed service restart at the time of this check.
 - **Run/RunOnce cleanup check (2026-12-01):** a follow-up `HKCU` PowerShell query using `(Get-Item -LiteralPath $key).GetValueNames()` reported `SIN VALORES DE LABORATORIO` for `HKCU:\Software\Microsoft\Windows\CurrentVersion\Run` when filtering `WazuhLab003*`, and `CLAVE NO EXISTENTE` for `...\RunOnce`. This confirms **no remaining matching values in the queried account's HKCU**; it does not prove the registry keys/values were deleted by a specific command or audit other user profiles.
 - Avoid committing raw archived event JSON with lab-specific SIDs, usernames, process GUIDs, IP addresses, or passwords.
+
+## Cleanup and evidence handling
+
+The Run test procedure includes removal of `WazuhLab003Regex`, and the RunOnce test documents cleanup requirements. **Verified 2026-12-01:** enumeration of matching values found no `WazuhLab003*` entries under the queried account's `HKCU` Run path; the RunOnce key was absent. The Manager configuration showed `logall=no` and `logall_json=no`. This check does not claim that every Windows profile was audited.
