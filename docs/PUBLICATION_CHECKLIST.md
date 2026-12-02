@@ -8,7 +8,8 @@ This repository is a **defensive, authorized training lab**, not a production de
 - [x] Reviewed **32 currently committed PNGs** in `evidence/` visually. They show lab-host identifiers, Wazuh metadata and private `192.168.56.x` addressing; no obvious plaintext credentials or personal identifiers were observed. Cropping/blurred areas on screenshots do not prove that the *original image version* was never committed earlier.
 - [x] Added repository [`.gitignore`](../.gitignore) for private keys, real `ossec.conf`, `client.keys`, raw logs, captures, VM images, backup files, local secrets and scratch material.
 - [x] Kept source config examples clearly labeled as examples, with no real enrollment keys or server passwords.
-- [ ] **Audit all commit history**, including renamed/removed files and prior versions of screenshots. This is a prerequisite before publishing; the review above covers only current `main` files.
+- [x] **Historical filename check (2026-12-02):** from the GitHub Desktop local clone, Git for Windows **2.56.1** was found and `git rev-list --objects --all | Select-String` yielded **no matches** for the selected sensitive filename patterns (`client.keys`, `.env`, `password`, `secret`, `token`, `.pfx`, `.p12`, `.vdi`, `.zip`). This is **filename-only**, not a content audit.
+- [ ] **Audit committed content across Git history**, including removed lines and older versions of screenshots. This is a prerequisite before publishing; the review above covers only current `main` files.
 - [ ] Add a short repository **description** and useful **topics** in GitHub's About panel.
 - [ ] Choose whether to add a code **license**. Publishing as public does *not* automatically grant a license to reuse code; a license is optional.
 - [ ] Confirm the repository owner is comfortable disclosing lab-specific hostnames and private `192.168.56.x` addresses.
