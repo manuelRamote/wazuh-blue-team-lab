@@ -117,4 +117,6 @@ These rules demonstrate **controlled detection-engineering exercises**. They are
 
 This lab is defensive and operates in an authorized test environment. Do **not** commit credentials, private keys, `client.keys`, raw unredacted logs, certificates, authentication tokens or VM images. Review the screenshots and infrastructure identifiers before considering public repository visibility.
 
+**Before changing repository visibility:** consult the [pre-publication safety and history checklist](docs/PUBLICATION_CHECKLIST.md). The working tree and PNGs have been reviewed, but full Git history remains to be checked.
+
 **[Track remaining work in ROADMAP.md](ROADMAP.md)**.
