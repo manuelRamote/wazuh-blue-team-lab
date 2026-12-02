@@ -46,7 +46,21 @@ All fixture names and host/user strings are **invented demonstration data** or d
 
 A read-only `jq` query of `/var/ossec/logs/alerts/2026/Dec/ossec-alerts-01.json` found **two rule `100124` alert records** (2026-12-01 at `17:16:53.321+0000` and `17:22:28.377+0000`) with `full_log` present and length **2,722 characters** each; their decoder is `windows_eventchannel`.
 
-**This is a candidate input, not a confirmed logtest replay.** Before invoking `wazuh-logtest`, verify privately that `full_log` is a valid single-line raw event in the format expected by Wazuh. Do not copy the full event to GitHub or chat; it can contain Windows usernames, SIDs, hashes, host identifiers and other sensitive values. A corresponding negative case can be generated with deliberately changed command-line fields, clearly labeled as synthetic, after a real positive engine match is established.
+**JSON format check completed (2026-12-02):** both `full_log` fields parsed successfully as objects with `win.system.providerName = Microsoft-Windows-Sysmon`, `win.system.eventID = 1`, and a present `win.eventdata.commandLine`. This does **not** prove that the CLI logtest will use the production-only `windows_eventchannel` decoder: it may decode this string as generic JSON. A native replay has **not** yet been executed. Do not copy the full event to GitHub or chat; it can contain Windows usernames, SIDs, hashes, host identifiers and other sensitive values. A corresponding negative case can be generated with deliberately changed command-line fields, clearly labeled as synthetic, after a real positive engine match is established.
+
+### Safe first replay attempt (no log disclosure)
+
+On the original Ubuntu lab Manager, the following sends **one** `full_log` directly to the interactive logtest engine, suppresses the event text, and checks its **exact** rule/level/decoder triple using the official `-U` option:
+
+~~~bash
+sudo jq -r '
+  first(select((.rule.id | tostring) == "100124" and .full_log != null) | .full_log)
+' /var/ossec/logs/alerts/2026/Dec/ossec-alerts-01.json |
+  sudo /var/ossec/bin/wazuh-logtest -q -U '100124:8:windows_eventchannel' >/dev/null
+echo "logtest match exit status: $?"
+~~~
+
+Exit status `0` means the input matched all three conditions. **A nonzero code here is not evidence that the actual LAB-005 production rule failed**: Windows EventChannel `full_log` replay can be decoded as `json` instead of `windows_eventchannel` in the CLI testing path, which alters parent rule matching. Do **not** modify Wazuh's built-in base rule `60000` or restart the working Manager merely to force a match. Keep the actual output/result documented and interpret it in the light of that limitation. More details in [Wazuh issue #36291](https://github.com/wazuh/wazuh/issues/36291).
 
 ## Wazuh-native test: separate verification (not executed yet for M05)
 
