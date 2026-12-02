@@ -18,7 +18,7 @@ This review distinguishes **historical end-to-end detections observed on the Waz
 
 ## Repository checks added or strengthened
 
-1. **Detection precision:** LAB-004 now requires a Windows path separator before the PowerShell executable basename, eliminating a false match on examples such as `C:\\Temp\\notpowershell.exe`. One regression fixture was added. **This is synthetic confidence only until rerun against the Manager.**
+1. **Detection precision:** LAB-004 now requires a Windows path separator before the PowerShell executable basename, eliminating a false match on examples such as `C:\Temp\notpowershell.exe`. One regression fixture was added. **This is synthetic confidence only until rerun against the Manager.**
 2. **XML consistency:** `tests/test_repository_integrity.py` parses the Sysmon, Windows agent and architecture XML; checks relevant event-channel collection and essential reference filters.
 3. **Rule/report integrity:** new checks verify that each case report links its matching rule and that the declared MITRE technique metadata remains consistent with the six XML definitions.
 4. **Documentation/evidence integrity:** relative Markdown links and referenced evidence PNGs are checked automatically. Legitimate links to directories are accepted.
