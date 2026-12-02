@@ -28,7 +28,7 @@
   - LAB-001: evaluar falsos positivos de `whoami.exe` y contexto.
   - LAB-002: probar variantes admitidas de PowerShell y controles negativos. **2026-12-02:** control negativo con `powershell.exe -NoProfile -Command 'Write-Output "LAB002-NEGATIVE-20261202"'` ejecutado; Sysmon **Event ID 1** confirmado a **19:00:07** (hora de Windows). La búsqueda en `ossec-alerts-02.json` en UTC 17:58–18:05 no mostró `100121` ni el marcador **entre registros JSON válidos**; se detectó **una línea JSON inválida** en el archivo diario. `awk` sobre la línea 244 (longitud 2.211 caracteres) confirmó **sin marcador** `LAB002-NEGATIVE-20261202` y **sin ID** `100121`; el JSON de esa línea sigue sin analizarse y no equivale a demostrar recepción del evento. **Pendiente** confirmar ingesta en Manager (el archivo de alertas no es archivo completo de telemetría).
   - LAB-003: introducir una modificación de registro fuera de Run/RunOnce, sin alerta 100122.
-  - LAB-004: verificar recepción por Manager del evento de `curl.exe` usado como control negativo.
+  - LAB-004: verificar recepción por Manager del evento de `curl.exe` usado como control negativo. **2026-12-02:** se endureció el regex del nombre de ejecutable para evitar falsos positivos como `notpowershell.exe`, y se añadió un caso sintético negativo; **pendiente nueva prueba positiva/negativa end-to-end de la versión modificada**.
   - LAB-005: verificar recepción por Manager del evento `schtasks /Query` y ausencia de regla 100124.
   - LAB-006: cuatro fallos en 60 s (**2026-12-01: validado; 4 eventos Windows 4625 + 4 alertas Wazuh 60122 + 0 alertas 100150 dentro del rango relativo comprobado; captura negativa subida y vinculada en el informe**); **cinco fallos entre dos usuarios validados el 2026-12-02 (2+3, cinco alertas 60122, 0 de 100150; evidencia visual Dashboard subida y enlazada)**; **cinco fallos fuera de ventana validados el 2026-12-02 (5 eventos Windows 4625, 5 alertas Wazuh 60122, 0 alertas 100150; evidencia visual Dashboard subida y enlazada)**; **`targetUserName` real verificado el 2026-12-02 en histórico JSON (`WazuhLab006`, Event ID 4625, regla 100150)**.
   - **Criterio de aceptación:** resultados positivos y negativos trazables, con explicaciones de posibles falsos positivos y límites de cobertura.
@@ -104,7 +104,7 @@
 
 | 2026-12-02 | M04: creada guía de despliegue con configuración de Sysmon 1/3/13, canales Wazuh Sysmon/Security 4625, despliegue de reglas, versiones, puertos y limpieza | Documentación preparada; **pendiente validación end-to-end de un entorno nuevo** |
 
-| 2026-12-02 | M05: suite Python, 24 casos de condiciones de campo + 6 escenarios simplificados de correlación, GitHub Actions validado (run 46932963517 `success`) | **M05 completado para pruebas estáticas/sintéticas**; `wazuh-logtest` nativo queda como mejora de integración |
+| 2026-12-02 | M05: suite Python, 25 casos de condiciones de campo + 6 escenarios simplificados de correlación, GitHub Actions validado (run 46932963517 `success`) | **M05 completado para pruebas estáticas/sintéticas**; `wazuh-logtest` nativo queda como mejora de integración |
 
 | 2026-12-02 | M07: repositorio publicado por su propietario, comprobado por GitHub API (`visibility=public`, licencia MIT, descripción y 8 topics); GitHub Actions conserva ejecuciones correctas | **M07 completado** con límites de la revisión histórica documentados |
 
