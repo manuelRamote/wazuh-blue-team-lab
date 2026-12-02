@@ -112,6 +112,21 @@ class RepositoryIntegrityTests(unittest.TestCase):
                     else:
                         self.assertTrue(target.is_file(), f"Expected file: {raw}")
 
+    def test_no_obvious_raw_secret_or_vm_artifacts(self):
+        """Filename guardrail only; not a secret scanner or history audit."""
+        forbidden_names = {"client.keys", "ossec.conf", "authd.pass", "alerts.json",
+                           "archives.json"}
+        forbidden_extensions = {".evtx", ".pcap", ".pcapng", ".pfx", ".p12",
+                                ".vdi", ".vmdk", ".vhd", ".vhdx", ".ova"}
+        for path in ROOT.rglob("*"):
+            if not path.is_file() or any(
+                part in {".git", "__pycache__", ".venv"} for part in path.parts
+            ):
+                continue
+            with self.subTest(path=path.relative_to(ROOT).as_posix()):
+                self.assertNotIn(path.name.lower(), forbidden_names)
+                self.assertNotIn(path.suffix.lower(), forbidden_extensions)
+
     def test_every_png_is_referenced(self):
         report_text = "\n".join(
             path.read_text(encoding="utf-8")
