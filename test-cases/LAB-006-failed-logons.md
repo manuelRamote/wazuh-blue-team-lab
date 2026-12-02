@@ -1,6 +1,6 @@
 # LAB-006 — Correlación de intentos fallidos de inicio de sesión (Windows 4625 + Wazuh)
 
-**Estado:** Detección end-to-end **validada el 2026-12-01**. Se observaron cinco fallos de autenticación controlados y una alerta de correlación personalizada `100150` (nivel 10) en Wazuh Dashboard. También está validado el control negativo de cuatro fallos consecutivos sin correlación (2026-12-01), y se ha contrastado el campo `targetUserName` del evento `100150` en el histórico JSON (2026-12-02). También está validado el control negativo de cinco fallos separados por más de 60 segundos (2026-12-02). El control negativo de mezcla entre dos usuarios se validó el 2026-12-02 (2+3 fallos, cero alertas 100150). La limpieza de ambas cuentas temporales se verificó el 2026-12-02 (`Enabled=False` en las dos). La batería funcional de pruebas del LAB-006 está completada; quedan pendientes incorporar capturas de las pruebas recientes al repositorio y realizar ajustes adicionales para escenarios productivos.
+**Estado:** Detección end-to-end **validada el 2026-12-01**. Se observaron cinco fallos de autenticación controlados y una alerta de correlación personalizada `100150` (nivel 10) en Wazuh Dashboard. También está validado el control negativo de cuatro fallos consecutivos sin correlación (2026-12-01), y se ha contrastado el campo `targetUserName` del evento `100150` en el histórico JSON (2026-12-02). También está validado el control negativo de cinco fallos separados por más de 60 segundos (2026-12-02). El control negativo de mezcla entre dos usuarios se validó el 2026-12-02 (2+3 fallos, cero alertas 100150). La limpieza de ambas cuentas temporales se verificó el 2026-12-02 (`Enabled=False` en las dos). La batería funcional de pruebas del LAB-006 y su documentación visual principal están completadas, incluidas las cuatro capturas de los controles del 2026-12-02. Quedan posibles ajustes adicionales para escenarios productivos y la revisión de privacidad previa a una publicación pública.
 
 ## Objetivo
 
@@ -142,7 +142,15 @@ Se verificó en el Manager el histórico `/var/ossec/logs/alerts/2026/Dec/ossec-
 | 2026-12-02T16:17:37.248+0000 | `60122` | `WazuhLab006` |
 | 2026-12-02T16:17:39.268+0000 | `60122` | `WazuhLab007` |
 
-**Resultado:** cinco alertas `60122` (2 de `WazuhLab006` y 3 de `WazuhLab007`) y **ninguna alerta `100150`** en el intervalo examinado. **Control negativo de agrupación por usuario superado** en las condiciones observadas. Además, el Dashboard mostró **5 hits** con `rule.id: 60122` (cinco eventos de 17:17:31 a 17:17:39) y **«No results match your search criteria»** con `rule.id: 100150` en un intervalo **absoluto** desde el **2026-12-02 17:17:00** hasta **17:18:47.695**, que abarca toda la prueba. Se recibieron ambas capturas del Dashboard en la conversación y se prepararon como PNG para `evidence/`: `LAB-006-cross-user-60122-5-events.png` y `LAB-006-cross-user-100150-zero-hits.png`. **Pendiente subirlas a GitHub y añadir enlaces Markdown**. Las capturas no muestran por sí solas el campo de usuario; el reparto 2+3 se comprobó en `alerts.json`.
+**Resultado:** cinco alertas `60122` (2 de `WazuhLab006` y 3 de `WazuhLab007`) y **ninguna alerta `100150`** en el intervalo examinado. **Control negativo de agrupación por usuario superado** en las condiciones observadas. Además, el Dashboard mostró **5 hits** con `rule.id: 60122` (cinco eventos de 17:17:31 a 17:17:39) y **«No results match your search criteria»** con `rule.id: 100150` en un intervalo **absoluto** desde el **2026-12-02 17:17:00** hasta **17:18:47.695**, que abarca toda la prueba. Las dos capturas de Wazuh Dashboard están **subidas y enlazadas** en el repositorio. La captura de la regla `60122` muestra los cinco eventos, y la de `100150` muestra cero resultados para el intervalo de verificación. Las capturas no muestran por sí solas el campo de usuario; el reparto 2+3 se comprobó en `alerts.json`.
+
+**Evidencia visual — cinco fallos individuales (`60122`):**
+
+![LAB-006 Wazuh Dashboard cinco eventos 60122 repartidos entre dos usuarios](../evidence/LAB-006-cross-user-60122-5-events.png)
+
+**Evidencia visual — ausencia de correlación (`100150`):**
+
+![LAB-006 Wazuh Dashboard sin alerta 100150 en la prueba entre usuarios](../evidence/LAB-006-cross-user-100150-zero-hits.png)
 
 ## Control negativo validado — cinco fallos separados por más de 60 segundos (2026-12-02)
 
@@ -162,7 +170,15 @@ Se ejecutaron cinco intentos fallidos con `Start-Process -Credential` contra la 
 | 2026-12-02T16:12:18.896+0000 | `60122` | `WazuhLab006` |
 | 2026-12-02T16:13:33.885+0000 | `60122` | `WazuhLab006` |
 
-**Resultado:** **5 eventos Windows 4625**, **5 alertas integradas 60122** y **0 alertas de correlación 100150** en el histórico consultado. **Control negativo superado**, dentro de las condiciones y del intervalo de la prueba. Las capturas Windows y Ubuntu fueron proporcionadas durante la ejecución. También se recibieron y prepararon dos capturas de Wazuh Dashboard como PNG: `LAB-006-time-window-60122-5-events.png` (5 hits) y `LAB-006-time-window-100150-zero-hits.png` (0 resultados). La segunda usa el intervalo absoluto **2026-12-02 17:08:00–17:14:47.695**, que cubre los cinco intentos. **Pendiente subir las capturas a `evidence/` y enlazarlas**.
+**Resultado:** **5 eventos Windows 4625**, **5 alertas integradas 60122** y **0 alertas de correlación 100150** en el histórico consultado. **Control negativo superado**, dentro de las condiciones y del intervalo de la prueba. Las capturas Windows y Ubuntu fueron proporcionadas durante la ejecución. Además, están **subidas y enlazadas** las dos capturas de Wazuh Dashboard: la de `60122` (5 hits) y la de `100150` (0 resultados). Ambas muestran el intervalo absoluto **2026-12-02 17:08:00–17:14:47.695**, que cubre los cinco intentos.
+
+**Evidencia visual — cinco fallos separados por más de 60 segundos (`60122`):**
+
+![LAB-006 Wazuh Dashboard cinco eventos 60122 separados más de 60 segundos](../evidence/LAB-006-time-window-60122-5-events.png)
+
+**Evidencia visual — ausencia de correlación temporal (`100150`):**
+
+![LAB-006 Wazuh Dashboard sin alerta 100150 durante la prueba de separación temporal](../evidence/LAB-006-time-window-100150-zero-hits.png)
 
 ## Control negativo validado — cuatro fallos en menos de 60 segundos
 
