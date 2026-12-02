@@ -14,12 +14,12 @@
   - **Criterio de aceptación:** cuatro imágenes existentes en GitHub, enlaces correctos e informe LAB-006 renderizando las evidencias.
   - **Estado:** cuatro imágenes PNG incorporadas a `evidence/`, vinculadas desde LAB-006 y verificadas por rutas del repositorio. Revisión final de privacidad necesaria antes de publicar el repositorio.
 
-- [ ] **M02 — Verificar y documentar limpieza del laboratorio.**
+- [x] **M02 — Verificar y documentar limpieza del laboratorio.**
   - LAB-003: verificar ausencia de valores Run/RunOnce de prueba en el perfil donde se crearon y mantener `logall`/`logall_json` desactivados.
   - LAB-005: confirmar eliminación de la tarea `WazuhLab005`.
   - LAB-006: deshabilitar o borrar las cuentas locales `WazuhLab006` y `WazuhLab007` después de la prueba de correlación cruzada.
   - **Comprobaciones 2026-12-01:** `Get-ScheduledTask -TaskName 'WazuhLab005'` no devolvió resultados; `Get-LocalUser` confirma `WazuhLab006` habilitado; en Ubuntu, `/var/ossec/etc/ossec.conf` tiene `logall=no` y `logall_json=no` (líneas 11–12). Una segunda consulta explícita de `HKCU` mediante `GetValueNames()` confirmó **sin valores `WazuhLab003*` en `Run`** y **`RunOnce` inexistente** para la cuenta consultada.
-  - **Pendiente:** confirmar deshabilitación/eliminación de `WazuhLab006` y `WazuhLab007` tras finalizar las pruebas de LAB-006 el 2026-12-02. LAB-003 queda verificado para el perfil `HKCU` consultado, sin afirmar una auditoría de todos los perfiles.
+  - **Verificación final 2026-12-02:** tras ejecutar `Disable-LocalUser` sobre ambas cuentas, `Get-LocalUser -Name "WazuhLab006", "WazuhLab007" | Select-Object Name, Enabled` devolvió **`False` en las dos**. Las cuentas se conservaron deshabilitadas, sin borrarlas. Captura de la verificación aportada en el chat y pendiente de subir a `evidence/`. LAB-003 queda verificado para el perfil `HKCU` consultado, sin afirmar una auditoría de todos los perfiles.
   - **Criterio de aceptación:** comandos y resultados documentados; sin cambios persistentes de prueba innecesarios.
 
 ## P1 — Calidad técnica
@@ -66,7 +66,7 @@
 | 2026-12-01 | Auditoría de reglas, procedimientos, enlaces y estructura de LAB-001 a LAB-006 | Completada |
 | 2026-12-01 | Crear plan de mejoras en GitHub | Completada |
 | 2026-12-01 | M01: cuatro capturas en `evidence/` y enlaces visuales añadidos al informe LAB-006 | Completada (revisión final de privacidad pendiente de publicación) |
-| 2026-12-01 | M02: `Run` sin valores `WazuhLab003*` y `RunOnce` inexistente en HKCU consultado; tarea LAB-005 ausente; archivado `logall`/`logall_json` desactivado; cuenta LAB-006 retenida para M03 | Parcial: cerrar tras deshabilitar/eliminar la cuenta de pruebas |
+| 2026-12-01 | M02: `Run` sin valores `WazuhLab003*` y `RunOnce` inexistente en HKCU consultado; tarea LAB-005 ausente; archivado `logall`/`logall_json` desactivado; cuentas retenidas hasta terminar pruebas | Verificaciones parciales entonces, completadas el 2026-12-02 |
 
 | 2026-12-01 | M03/LAB-006: 4 eventos 4625, 4 alertas 60122 y 0 alertas 100150 en la ventana revisada | Control negativo validado; falta subir la captura a `evidence/` |
 
@@ -76,6 +76,7 @@
 
 | 2026-12-02 | M03/LAB-006: cinco intentos separados 73–81 s, cinco 4625, cinco 60122 y ninguna 100150 en el histórico UTC revisado | Control negativo temporal validado; captura aún no subida |
 
-| 2026-12-02 | M03/LAB-006: cinco intentos en <60 s repartidos entre WazuhLab006 (2) y WazuhLab007 (3); cinco alertas 60122, cero alertas 100150 | Control negativo multiusuario validado; pendiente subir captura y deshabilitar cuentas |
+| 2026-12-02 | M03/LAB-006: cinco intentos en <60 s repartidos entre WazuhLab006 (2) y WazuhLab007 (3); cinco alertas 60122, cero alertas 100150 | Control negativo multiusuario validado; captura pendiente de subir |
+| 2026-12-02 | M02: ambas cuentas temporales `WazuhLab006` y `WazuhLab007` deshabilitadas y comprobadas con `Get-LocalUser` (`Enabled=False`) | **M02 completado**; captura de limpieza pendiente de subir |
 
-> **Siguiente paso:** deshabilitar `WazuhLab006` y `WazuhLab007` y comprobar `Enabled=False` para cerrar M02. M03 sigue abierto por controles adicionales de LAB-001 a LAB-005 y mejora de evidencias.
+> **Siguiente paso:** incorporar a `evidence/` capturas finales de las pruebas temporales, multiusuario y limpieza; enlazarlas en LAB-006. M03 sigue abierto por controles adicionales de LAB-001 a LAB-005, pero la batería positiva/negativa de LAB-006 está validada en laboratorio.
