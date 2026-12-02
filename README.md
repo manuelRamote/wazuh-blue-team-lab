@@ -10,7 +10,7 @@ A practical, evidence-based lab built on **Wazuh 4.14.10**, **Windows 11**, and 
 
 > **Validation snapshot — 2 December 2026:** **6 custom detection scenarios** passed positive end-to-end tests. **LAB-006** additionally passed **3 negative controls** (threshold, time window, and cross-user grouping). These are **lab-validated detections**, not production-ready signatures.
 
-**Explore:** [Detection matrix](#detection-coverage) · [Architecture](#architecture) · [Deployment guide](docs/DEPLOYMENT.md) · [Automated rule tests](tests/README.md) · [Evidence highlights](#evidence-highlights) · [Improvement roadmap](ROADMAP.md)
+**Explore:** [Detection matrix](#detection-coverage) · [Architecture](#architecture) · [Deployment guide](docs/DEPLOYMENT.md) · [Automated rule tests](tests/README.md) · [Technical quality review](docs/QUALITY_ASSURANCE.md) · [Evidence highlights](#evidence-highlights) · [Improvement roadmap](ROADMAP.md)
 
 ## Detection coverage
 
@@ -95,7 +95,8 @@ wazuh-blue-team-lab/
 │   └── wazuh-agent-eventchannels.example.xml
 ├── docs/
 │   ├── DEPLOYMENT.md
-│   └── PUBLICATION_CHECKLIST.md
+│   ├── PUBLICATION_CHECKLIST.md
+│   └── QUALITY_ASSURANCE.md
 ├── tests/
 │   ├── README.md
 │   ├── fixtures/synthetic_cases.json
@@ -128,6 +129,8 @@ These rules demonstrate **controlled detection-engineering exercises**. They are
 This **public** repository documents defensive exercises performed in an authorized test environment. Do **not** commit credentials, private keys, `client.keys`, raw unredacted logs, certificates, authentication tokens or VM images. The screenshots display lab-specific hostnames and private network addresses.
 
 **License:** [MIT](LICENSE), copyright © 2026 manuelRamote. The rules, examples and documentation are provided for authorized defensive research and education. Third-party products and trademarks referenced in screenshots remain the property of their respective owners.
+
+**Quality review:** the [rule-by-rule technical assessment](docs/QUALITY_ASSURANCE.md) describes changes, regression checks and outstanding lab-only validations.
 
 **Publication review:** the [security and history checklist](docs/PUBLICATION_CHECKLIST.md) documents the review performed before this repository became public on **2026-12-02**. Current source files and screenshots were checked, historical filename/diff pattern checks were completed, and the limitations of checking the oldest LAB-001 image blobs are disclosed. The checklist is a record of due diligence, **not a certification that every historical object is secret-free**.
 
