@@ -1,6 +1,13 @@
-# LAB-005 — Scheduled Task Creation Detection (Sysmon + Wazuh)
+# LAB-005 — Scheduled task creation with schtasks.exe
 
-**Status:** Positive detection validated on **2026-12-01** with rule `100124`. Negative-control `schtasks.exe /Query` generated Sysmon Event ID `1` and produced **no corresponding `100124` alert** in the Wazuh Manager query. Manager-side reception of the exact negative-control event has not yet been independently verified.
+| Field | Verified information |
+|---|---|
+| Data source | Sysmon Event ID `1` (Process Create) |
+| Custom rule / level | `100124` / **8** |
+| MITRE ATT&CK | [T1053.005 — Scheduled Task](https://attack.mitre.org/techniques/T1053/005/) |
+| Validation | Positive test confirmed on **2026-12-01**; `/Query` negative event seen locally, Manager ingestion check pending |
+
+> **Scope:** Authorized, isolated VirtualBox testing. Observed behavior is not evidence of malicious intent.
 
 ## Objective
 
@@ -8,7 +15,7 @@ Detect the creation **attempt** of a Windows scheduled task from the command-lin
 
 The demonstration creates a harmless task named `WazuhLab005` that would run Windows Notepad on user logon. No malware or external payload is involved. The scheduled task must be deleted after testing.
 
-## Environment
+## Environment and telemetry
 
 - Windows 11 Enterprise LTSC 2024 evaluation endpoint (`Win11-SOC-LAB`)
 - Wazuh Agent 4.14.10, agent ID `001`
@@ -17,7 +24,7 @@ The demonstration creates a harmless task named `WazuhLab005` that would run Win
 - VirtualBox Host-only network
 - Data source: Sysmon Event ID `1` (Process Creation)
 
-## Custom detection
+## Detection logic
 
 [Final LAB-005 rule XML](../detections/LAB-005-scheduled-tasks.xml)
 
@@ -33,7 +40,9 @@ The demonstration creates a harmless task named `WazuhLab005` that would run Win
 
 This is a **command-line process detection**. Sysmon Event ID 1 does **not** by itself prove that the task was successfully registered. The separate `schtasks.exe` success message and the Task Scheduler query verified success in the test environment.
 
-## Positive test — create a benign scheduled task
+## Test procedure
+
+### Positive: create a benign task
 
 1. Place the XML on the Wazuh Manager at `/var/ossec/etc/rules/lab005_scheduled_tasks.xml`, then validate and restart:
 
@@ -62,45 +71,7 @@ This is a **command-line process detection**. Sysmon Event ID 1 does **not** by 
    agent.id: "001" AND rule.id: "100124"
    ```
 
-### Positive result observed
-
-On **2026-12-01**, Wazuh displayed one matching alert:
-
-| Field | Observation |
-|---|---|
-| Wazuh rule | `100124` |
-| Severity | `8` |
-| Agent | `Win11-SOC-LAB` |
-| Process | `C:\Windows\System32\schtasks.exe` |
-| Command-line switch | `/Create` |
-| Test task | `WazuhLab005`, action `C:\Windows\System32\notepad.exe`, trigger `ONLOGON` |
-| Parent process | `PowerShell_ISE.exe` |
-| MITRE ATT&CK | `T1053.005` — Scheduled Task |
-| Alert time in Wazuh Dashboard | 2026-12-01 18:16:53.321 |
-
-### Positive evidence
-
-**Windows creation reported success:**
-
-![LAB-005 task creation successful](../evidence/LAB-005-task-create-success.png)
-
-**Wazuh Threat Hunting — rule `100124` with severity `8`:**
-
-![LAB-005 custom rule detected in Threat Hunting](../evidence/LAB-005-wazuh-threat-hunting.png)
-
-**Wazuh Dashboard — severity and MITRE ATT&CK panel:**
-
-![LAB-005 Threat Hunting MITRE dashboard](../evidence/LAB-005-wazuh-dashboard-mitre.png)
-
-**Actual Sysmon process fields, with unrelated identifiers omitted:**
-
-![LAB-005 Wazuh process evidence sanitized](../evidence/LAB-005-wazuh-sysmon-process-sanitized.png)
-
-**Alert metadata and mapped technique:**
-
-![LAB-005 rule and MITRE ATT&CK metadata](../evidence/LAB-005-wazuh-rule-mitre.png)
-
-## Negative control — query rather than create
+### Negative control: query rather than create
 
 In Windows PowerShell ISE, the following command queried the task without creating a new one:
 
@@ -142,7 +113,54 @@ sudo jq -c '
 
 **Interpretation:** Positive and negative observations are consistent with the intended command-line filter. However, the evidence does not yet independently show that the specific `/Query` event reached the Manager. To strengthen the negative test, verify ingestion using approved event archival or other available raw-event telemetry; this is **pending**, not a confirmed ingestion test.
 
-## Cleanup — mandatory
+## Observed results
+
+On **2026-12-01**, Wazuh displayed one matching alert:
+
+| Field | Observation |
+|---|---|
+| Wazuh rule | `100124` |
+| Severity | `8` |
+| Agent | `Win11-SOC-LAB` |
+| Process | `C:\Windows\System32\schtasks.exe` |
+| Command-line switch | `/Create` |
+| Test task | `WazuhLab005`, action `C:\Windows\System32\notepad.exe`, trigger `ONLOGON` |
+| Parent process | `PowerShell_ISE.exe` |
+| MITRE ATT&CK | `T1053.005` — Scheduled Task |
+| Alert time in Wazuh Dashboard | 2026-12-01 18:16:53.321 |
+
+## Visual evidence
+
+**Windows creation reported success:**
+
+![LAB-005 task creation successful](../evidence/LAB-005-task-create-success.png)
+
+**Wazuh Threat Hunting — rule `100124` with severity `8`:**
+
+![LAB-005 custom rule detected in Threat Hunting](../evidence/LAB-005-wazuh-threat-hunting.png)
+
+**Wazuh Dashboard — severity and MITRE ATT&CK panel:**
+
+![LAB-005 Threat Hunting MITRE dashboard](../evidence/LAB-005-wazuh-dashboard-mitre.png)
+
+**Actual Sysmon process fields, with unrelated identifiers omitted:**
+
+![LAB-005 Wazuh process evidence sanitized](../evidence/LAB-005-wazuh-sysmon-process-sanitized.png)
+
+**Alert metadata and mapped technique:**
+
+![LAB-005 rule and MITRE ATT&CK metadata](../evidence/LAB-005-wazuh-rule-mitre.png)
+
+## Limitations and next steps
+
+- The rule detects `schtasks.exe /Create`, not every way to register a scheduled task (PowerShell cmdlets, Task Scheduler UI, COM, etc.).
+- It can match legitimate administrative activity. Review initiator, parent process, requested task action, target user, and organizational context.
+- Because this relies on process-creation telemetry, it can detect an attempted creation even when task registration fails.
+- Consider a second signal from Windows Task Scheduler Operational logs or Security event `4698` (where properly configured) to prove task registration.
+- Add negative tests with other `schtasks.exe` switches and verify negative events reached the Manager.
+- Evidence screenshots are real UI captures. Irrelevant GUID, hash, and account details have been cropped rather than fabricating a UI.
+
+## Cleanup and evidence handling
 
 The `/Create` command adds a persistent task. **Do not log out or restart while leaving the test task enabled.** After generating the evidence, remove it in the Windows lab:
 
@@ -152,12 +170,3 @@ schtasks.exe /Query /TN "WazuhLab005"
 ```
 
 The second command should report that the task cannot be found. **Cleanup check performed on 2026-12-01:** an administrator ran `Get-ScheduledTask -TaskName 'WazuhLab005' -ErrorAction SilentlyContinue` on the Windows lab endpoint; it returned no matching task. The test task is therefore **not present in the current Task Scheduler listing**. The exact deletion action was not recorded, so no deletion command is claimed to have been executed.
-
-## Limitations and future improvements
-
-- The rule detects `schtasks.exe /Create`, not every way to register a scheduled task (PowerShell cmdlets, Task Scheduler UI, COM, etc.).
-- It can match legitimate administrative activity. Review initiator, parent process, requested task action, target user, and organizational context.
-- Because this relies on process-creation telemetry, it can detect an attempted creation even when task registration fails.
-- Consider a second signal from Windows Task Scheduler Operational logs or Security event `4698` (where properly configured) to prove task registration.
-- Add negative tests with other `schtasks.exe` switches and verify negative events reached the Manager.
-- Evidence screenshots are real UI captures. Irrelevant GUID, hash, and account details have been cropped rather than fabricating a UI.
