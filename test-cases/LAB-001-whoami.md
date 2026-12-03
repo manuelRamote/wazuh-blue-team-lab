@@ -5,7 +5,7 @@
 | Data source | Sysmon Event ID `1` (Process Create) |
 | Custom rule / level | `100120` / **5** |
 | MITRE ATT&CK | Not assigned; benign discovery-style execution alone is not malicious |
-| Validation | Positive end-to-end test confirmed on **2026-11-27** |
+| Validation | Positive end-to-end test **2026-11-27**; Manager-confirmed `hostname.exe` negative **2026-12-03** |
 
 > **Scope:** Authorized, isolated VirtualBox testing. Observed behavior is not evidence of malicious intent.
 
@@ -68,6 +68,23 @@ On **2026-11-27**, Wazuh Threat Hunting displayed:
 - **Description:** `LAB-001 - Ejecucion de whoami.exe detectada mediante Sysmon`
 
 The alert was visibly returned in the dashboard. Earlier validation also confirmed that Windows Sysmon locally produced Event ID `1` for `C:\Windows\System32\whoami.exe`.
+
+
+### Manager-confirmed negative control — 2026-12-03
+
+On the isolated Windows endpoint, a benign `hostname.exe` command was executed at approximately **10:39:31 Europe/Madrid** (09:39:31 UTC). With `logall_json` **temporarily enabled**, Wazuh Manager `/var/ossec/logs/archives/archives.json` recorded the corresponding Sysmon **Event ID 1** for agent `001`:
+
+| Field | Verified value |
+|---|---|
+| Wazuh archived event time | `2026-12-03T09:39:32.590+0000` |
+| Sysmon Event ID | `1` |
+| Process image | `C:\Windows\System32\HOSTNAME.EXE` |
+| Relevant command | `hostname.exe` |
+| Expected custom rule to remain absent | `100120` |
+
+A separate search of Manager `/var/ossec/logs/alerts/alerts.json` for agent `001`, rule `100120`, and the **09:39–09:42 UTC** test interval returned **no matching entries**. This confirms Manager-side receipt of the source event without that custom alert in the checked window. The result is a scoped negative control, not a claim that the rule can never generate false positives.
+
+The original Manager configuration was then restored with `<logall>no</logall>` and `<logall_json>no</logall_json>`. `wazuh-analysisd -t` returned exit status **0**, and after restart the `wazuh-manager` service reported `active` (2026-12-03). The selected evidence is from the live lab console; no new screenshot has been uploaded to GitHub for this check.
 
 ## Visual evidence
 
