@@ -9,11 +9,11 @@ This review distinguishes **historical end-to-end detections observed on the Waz
 
 | Lab | What the committed rule checks | Validated evidence | Remaining technical limits |
 |---|---|---|---|
-| LAB-001 | Sysmon 1 process image ending in `\\whoami.exe` | Historical Wazuh rule `100120` positive alert | Common administrative tool; noisy without context or a real negative-control pipeline |
-| LAB-002 | Sysmon 1 PowerShell image plus `-enc` or `-EncodedCommand` argument | Historical rule `100121` positive alert | Other PowerShell parameter abbreviations are out of scope; negative source event seen locally but Manager receipt unverified |
+| LAB-001 | Sysmon 1 process image ending in `\\whoami.exe` | Positive Wazuh alert; **2026-12-03** Manager-ingested negative `hostname.exe` without rule `100120` | Common administrative tool; noisy without additional context and alternative benign cases |
+| LAB-002 | Sysmon 1 PowerShell image plus `-enc` or `-EncodedCommand` argument | Positive alert; **2026-12-03** Manager-ingested non-encoded PowerShell negative without rule `100121` | Other PowerShell parameter abbreviations and quoted/abbreviated variants are out of scope |
 | LAB-003 | Sysmon 13 Run / RunOnce registry-value path, chained to `92300` | Separate Run and RunOnce positives | Depends on the version-specific Wazuh parent rule; unrelated-path negative test remains open |
 | LAB-004 | Sysmon 3, PowerShell executable basename, TCP, lab IP and port 443 | **2026-12-03:** revised rule live-positive (`powershell_ise.exe`) and Manager-ingested negative (`notpowershell.exe`), without custom alert | Separate `curl.exe` negative event reached Sysmon but its Manager-side ingestion remains unverified; additional variants and destinations not tested |
-| LAB-005 | Sysmon 1 `schtasks.exe /Create` invocation | Historical Wazuh rule `100124` positive alert and separate task-creation confirmation | Process event indicates an attempt, not necessarily a registered task; `/Query` negative event's Manager ingestion unverified |
+| LAB-005 | Sysmon 1 `schtasks.exe /Create` invocation | Positive alert plus task-creation confirmation; **2026-12-03** Manager-ingested `/Query` negative without rule `100124` | Process event indicates an attempt, not necessarily a registered task; alternative task mechanisms not covered |
 | LAB-006 | Security 4625 via `60122`; five failed logons in 60 s grouped by target username | Live positive plus three documented negative scenarios with Manager/Dashboard evidence | No cross-domain or cross-host exhaustiveness; account/host/source-IP normalization and production tuning are outside scope |
 
 ## Repository checks added or strengthened
@@ -48,7 +48,7 @@ The negative test launched a controlled `notpowershell.exe` copy of `curl.exe`. 
 
 ## Outstanding validations, in priority order
 
-1. **Complete remaining Manager-ingestion negative tests** for LAB-001–003 and LAB-005, plus the separate LAB-004 `curl.exe` control. Do not equate missing alerts with receipt of a source event.
+1. **Complete remaining scoped negative tests:** LAB-003 unrelated registry path, plus optional independent ingestion of LAB-004's separate `curl.exe` control and additional edge cases. LAB-001, LAB-002 and LAB-005 now have Manager-ingested negatives confirmed on 2026-12-03.
 2. **Rebuild the deployment examples on clean VMs** to independently validate the end-to-end installation guide (M04).
 3. **Add a native engine regression test** for Windows EventChannel events. The historical `wazuh-logtest` attempt decoded input as generic `json`; therefore exact native replay remains unverified.
 4. **Tune for production only after additional testing**: legitimate PowerShell/admin workflows, user and host normalization, alternative task-creation methods, and Windows audit/collection noise.
@@ -59,4 +59,4 @@ The pre-publication review checked the then-current source files and 32 screensh
 
 The repository uses a private VirtualBox Host-only test network and deliberately contains lab hostnames and `192.168.56.x` examples. The public README clearly labels the work as **authorized defensive exercises rather than production-ready detection content**. Keep the actual Wazuh server, credentials, Windows user secrets and unredacted logs outside GitHub.
 
-**Disposition:** the repository is suitable to present as an **educational SOC / detection-engineering portfolio with transparent validation limits**. The revision-specific LAB-004 retest and remaining M03/M04 tasks should stay open rather than being represented as finished.
+**Disposition:** the repository is suitable to present as an **educational SOC / detection-engineering portfolio with transparent validation limits**. The revision-specific LAB-004 retest is complete; LAB-003's negative test and M04 clean-room rebuild remain open rather than being represented as finished.
