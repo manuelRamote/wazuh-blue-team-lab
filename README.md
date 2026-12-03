@@ -8,7 +8,7 @@
 
 A practical, evidence-based lab built on **Wazuh 4.14.10**, **Windows 11**, and **Sysmon**. I create controlled endpoint activity, trace its telemetry through the detection pipeline, develop custom Wazuh rules, and verify what does **and does not** trigger an alert.
 
-> **Validation snapshot — 3 December 2026:** **6 custom detection scenarios** passed positive end-to-end tests. **LAB-004** additionally passed a **live retest of its updated executable-name regex**, including a Manager-ingested negative `notpowershell.exe` event; **LAB-001, LAB-002, and LAB-005** passed Manager-ingested negative controls on 3 December; **LAB-006** passed **3 negative controls** (threshold, time window, and cross-user grouping). These are **lab-validated detections**, not production-ready signatures.
+> **Validation snapshot — 3 December 2026:** **6 custom detection scenarios** passed positive end-to-end tests. **LAB-004** additionally passed a **live retest of its updated executable-name regex**, including a Manager-ingested negative `notpowershell.exe` event; **LAB-001, LAB-002, LAB-003, and LAB-005** passed Manager-ingested negative controls on 3 December; **LAB-006** passed **3 negative controls** (threshold, time window, and cross-user grouping). These are **lab-validated detections**, not production-ready signatures.
 
 **Explore:** [Detection matrix](#detection-coverage) · [Architecture](#architecture) · [Deployment guide](docs/DEPLOYMENT.md) · [Automated rule tests](tests/README.md) · [Technical quality review](docs/QUALITY_ASSURANCE.md) · [Evidence highlights](#evidence-highlights) · [Improvement roadmap](ROADMAP.md)
 
@@ -18,12 +18,12 @@ A practical, evidence-based lab built on **Wazuh 4.14.10**, **Windows 11**, and 
 |---|---|---|---|---|---|
 | **LAB-001** | `whoami.exe` execution · Sysmon **1** | [`100120`](detections/LAB-001-whoami.xml) / **5** | — | Positive alert; `hostname.exe` negative ingested in Manager (2026-12-03) | [Case + evidence](test-cases/LAB-001-whoami.md) |
 | **LAB-002** | PowerShell `-EncodedCommand` · Sysmon **1** | [`100121`](detections/LAB-002-powershell.xml) / **7** | [T1059.001](https://attack.mitre.org/techniques/T1059/001/) | Positive alert; plain PowerShell negative ingested (2026-12-03) | [Case + evidence](test-cases/LAB-002-powershell.md) |
-| **LAB-003** | Run / RunOnce registry values · Sysmon **13** | [`100122`](detections/LAB-003-runkeys.xml) / **8** | [T1547.001](https://attack.mitre.org/techniques/T1547/001/) | Run and RunOnce changes independently confirmed | [Case + evidence](test-cases/LAB-003-runkeys.md) |
+| **LAB-003** | Run / RunOnce registry values · Sysmon **13** | [`100122`](detections/LAB-003-runkeys.xml) / **8** | [T1547.001](https://attack.mitre.org/techniques/T1547/001/) | Run / RunOnce positives and unrelated-registry-path negative ingested in Manager (2026-12-03) | [Case + evidence](test-cases/LAB-003-runkeys.md) |
 | **LAB-004** | PowerShell TCP connection to lab HTTPS service · Sysmon **3** | [`100123`](detections/LAB-004-network.xml) / **6** | — | Revised rule live-positive + Manager-ingested `notpowershell.exe` negative (2026-12-03)* | [Case + evidence](test-cases/LAB-004-network.md) |
 | **LAB-005** | `schtasks.exe /Create` · Sysmon **1** | [`100124`](detections/LAB-005-scheduled-tasks.xml) / **8** | [T1053.005](https://attack.mitre.org/techniques/T1053/005/) | Positive alert; `/Query` negative ingested in Manager (2026-12-03) | [Case + evidence](test-cases/LAB-005-scheduled-tasks.md) |
 | **LAB-006** | Failed Windows logons · Security **4625** | [`100150`](detections/LAB-006-failed-logon-correlation.xml) / **10** | [T1110](https://attack.mitre.org/techniques/T1110/) | 5 failures / 60 s correlated by target username; **3 negative controls** passed | [Full report + screenshots](test-cases/LAB-006-failed-logons.md) |
 
-*The negative events for LAB-001 (`hostname.exe`), LAB-002 (plain PowerShell), LAB-004 (`notpowershell.exe`) and LAB-005 (`schtasks.exe /Query`) were confirmed in Manager `archives.json` after temporary JSON archiving, with no matching custom alert in the specified test windows. **The separate LAB-004 `curl.exe` control was observed locally, but its own Manager-side ingestion remains unverified.** LAB-003's unrelated-registry-path negative remains open.*
+*The negative events for LAB-001 (`hostname.exe`), LAB-002 (plain PowerShell), LAB-003 (registry value outside `Run`/`RunOnce`), LAB-004 (`notpowershell.exe`) and LAB-005 (`schtasks.exe /Query`) were confirmed in Manager `archives.json` after temporary JSON archiving, with no **test-associated** custom alert in the scoped windows. For LAB-003, an unrelated legitimate-looking `Run`-path modification **did** trigger rule `100122` during the same period; filtering by the test registry path avoided conflating these events. **The separate LAB-004 `curl.exe` control was observed locally, but its own Manager-side ingestion remains unverified.**
 
 **LAB-004 rule revision (2–3 December 2026):** The process-image regex was tightened to match the executable basename and avoid matches such as `notpowershell.exe`. A synthetic regression and a **live positive plus Manager-confirmed negative control** now validate this revision on the isolated Wazuh lab. Other executable variants and destinations were not exhaustively tested.
 
@@ -118,9 +118,9 @@ Each case report links its rule, steps, observed behavior, screenshots and cavea
 
 ## Scope and next improvements
 
-**Completed:** six positive scenarios; Manager-confirmed negative controls for LAB-001, LAB-002, LAB-004 (revised-regex retest) and LAB-005; LAB-006 positive and three negative correlation tests; cleanup of temporary Windows test artifacts; and the core evidence set.
+**Completed:** six positive scenarios; Manager-confirmed negative controls for LAB-001–005 (including LAB-004 revised-regex retest); LAB-006 positive and three negative correlation tests; restoration of temporary Sysmon / Manager settings and Windows test-artifact cleanup; and the core evidence set.
 
-**Still open:** LAB-003 unrelated-registry-path negative; independent Manager receipt of the separate LAB-004/`curl.exe` control; additional edge-case testing; clean-room verification of the deployment examples; native `wazuh-logtest` regression cases; and further production-oriented tuning. The temporary `notpowershell.exe` test artifact was removed from Windows and `Test-Path` returned `False` on 2026-12-03.
+**Still open:** independent Manager receipt of the *separate* LAB-004/`curl.exe` control; additional edge-case testing; clean-room verification of the deployment examples; native `wazuh-logtest` regression cases; and further production-oriented tuning. The temporary `notpowershell.exe` test artifact was removed from Windows and `Test-Path` returned `False` on 2026-12-03.
 
 These rules demonstrate **controlled detection-engineering exercises**. They are **not production-hardened**, and benign activity can match several of them. MITRE ATT&CK references describe the relevant behavior, **not proof of attacker intent**.
 
