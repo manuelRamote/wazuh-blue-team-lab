@@ -5,7 +5,7 @@
 | Data source | Sysmon Event ID `3` (Network Connection) |
 | Custom rule / level | `100123` / **6** |
 | MITRE ATT&CK | Not assigned; lab HTTPS connection alone is not malicious |
-| Validation | Positive test confirmed on **2026-12-01** with original rule; **2026-12-02** basename matching was tightened and checked synthetically, with live revalidation pending. `curl.exe` Manager ingestion remains unverified |
+| Validation | Original positive: **2026-12-01**. Revised regex: **2026-12-03** live positive plus `notpowershell.exe` negative with Manager-side ingestion and no matching custom alert. `curl.exe` Manager ingestion remains unverified |
 
 > **Scope:** Authorized, isolated VirtualBox testing. Observed behavior is not evidence of malicious intent.
 
@@ -62,7 +62,7 @@ This Sysmon filter records **any matching process** that connects to the lab ser
 | Destination port | `443` |
 | Description | `LAB-004 - Conexion HTTPS iniciada por PowerShell hacia servidor del laboratorio` |
 
-**Static hardening (2026-12-02):** The process-image regex now requires a Windows path separator immediately before the executable basename. The previous suffix-only regex could also match a different executable such as `C:\Temp\notpowershell.exe`. A synthetic negative fixture has been added for that name. **The revised XML has not yet been revalidated on the running Wazuh Manager**; the real positive alert documented below was generated before this improvement.
+**Static hardening (2026-12-02):** The process-image regex now requires a Windows path separator immediately before the executable basename. The previous suffix-only regex could also match a different executable such as `C:\Temp\notpowershell.exe`. A synthetic negative fixture has been added for that name. **The revised XML was subsequently revalidated on the running Wazuh Manager on 2026-12-03** with a fresh positive and an ingested negative `notpowershell.exe` Event ID 3. Details follow under observed results.
 
 No MITRE ATT&CK technique is assigned: a simple HTTPS connection by PowerShell, without further context, does not justify a specific malicious-technique classification.
 
@@ -153,6 +153,33 @@ sudo jq -c '
 
 The `curl.exe` negative-control evidence and its ingestion limitations are recorded in the test procedure above. The additional spoofed-executable negative test is a **Python synthetic field-contract test only**, not a Windows/Wazuh end-to-end negative.
 
+### Revised-rule end-to-end validation — 2026-12-03
+
+This retest specifically covers the tightened process-image PCRE2 condition in the **installed** rule. The installed `/var/ossec/etc/rules/lab004_network.xml` line was checked and contained `(?i)\\\\(?:powershell(?:_ise)?|pwsh)\\.exe$`. `sudo /var/ossec/bin/wazuh-analysisd -t` returned exit status **0** before restart. The rule file modification time was **09:03:20 UTC**; `wazuh-manager` entered the active state at **09:05:15 UTC**, after the update.
+
+**Live positive:** `powershell_ise.exe` connected to `192.168.56.10:443` using `Test-NetConnection`. Wazuh Threat Hunting showed a **new rule `100123`, level 6** alert at **10:05:55 local time** (09:05:55 UTC) with Sysmon Event ID **3**, `image` ending in `powershell_ise.exe`, protocol **TCP**, destination **192.168.56.10**, port **443**. These fields were visually inspected in the expanded Wazuh event. The existing original-version positive evidence above predates this retest; the 2026-12-03 screenshots were reviewed during the lab session but **are not yet committed as PNG evidence**.
+
+**Negative control: misleading executable basename:** A copy of `curl.exe` named `notpowershell.exe` was run from a temporary Windows directory against the same lab HTTPS endpoint. The quick first attempt generated an Event ID 3 with `Image=<unknown process>`, so that attempt **was not used as proof of the regex boundary**. Repeating the request with a rate limit and timeout produced a Sysmon Event ID **3** explicitly showing `notpowershell.exe` at **10:20:04 local time**. No `100123` alert appeared in the corresponding Dashboard search.
+
+To independently verify Manager receipt, `logall_json` was **temporarily** changed from `no` to `yes`, and the Manager restarted. After the same controlled request was repeated, the Manager-side `/var/ossec/logs/archives/archives.json` contained this event (selected fields only, executable path reduced to basename):
+
+```json
+{
+  "timestamp": "2026-12-03T09:29:10.342+0000",
+  "agent": "Win11-SOC-LAB",
+  "eventID": "3",
+  "image_basename": "notpowershell.exe",
+  "destinationIp": "192.168.56.10",
+  "destinationPort": "443"
+}
+```
+
+A `jq` search of `/var/ossec/logs/alerts/alerts.json` for agent `001`, rule `100123` and timestamps beginning `2026-12-03T09:29` returned **zero matching entries**. Together, the archived Event ID 3 and absence of matching custom alerts for its minute provide a **Manager-observed negative control** for the corrected rule. The narrower search window is explicit; it does not claim exhaustive absence of unrelated detections.
+
+**Configuration restoration:** The saved original `ossec.conf` was restored; both `<logall>no</logall>` and `<logall_json>no</logall_json>` were rechecked. `wazuh-analysisd -t` reported no configuration errors, the Manager was restarted, and `systemctl is-active wazuh-manager` returned `active`. Previously archived telemetry remains on disk unless separately retained or removed according to lab policy. The temporary Windows executable still requires deletion.
+
+**Separate `curl.exe` control:** On 2026-12-03, ordinary `curl.exe` also generated a local Sysmon Event ID **3** at **10:10:11** connecting to the lab server, and no new custom alert appeared in the reviewed Dashboard window. **Its independent Manager-side ingestion has not been demonstrated**, so it remains a local-negative observation rather than an ingested negative control.
+
 ## Visual evidence
 
 **Real Wazuh Dashboard — custom alert in Threat Hunting:**
@@ -173,10 +200,10 @@ The `curl.exe` negative-control evidence and its ingestion limitations are recor
 - Network connections to other hosts are not collected by this Sysmon configuration. Absence of an alert does not mean a process had no network activity.
 - A TCP connection to port 443 does **not** prove HTTPS was successfully negotiated or that data was exfiltrated.
 - A benign PowerShell operation can be flagged; investigate process ancestry, command line, destination reputation, user context, prevalence, and accompanying actions before escalating.
-- **After the 2026-12-02 executable-name filter adjustment, redeploy and revalidate the updated rule on the isolated Wazuh lab** (positive `powershell_ise.exe`/`pwsh.exe` plus negative name-prefix case) before claiming this exact revision passed end to end.
+- **The 2026-12-02 executable-name boundary change passed a live end-to-end positive with `powershell_ise.exe` and an ingested negative with `notpowershell.exe` on 2026-12-03.** `pwsh.exe` was not tested; coverage is limited to the processes and endpoints described above.
 - Possible future work: observe alternate endpoints, test negative conditions (wrong port/IP), verify Manager-side ingestion for curl, and extend investigation with PowerShell process-creation telemetry.
 - Screenshots are from actual Windows and Wazuh lab sessions; local username/process GUID values were redacted rather than recreating the interface.
 
 ## Cleanup and evidence handling
 
-The connection test accessed the existing authorized Wazuh Dashboard on a private Host-only network and did not add persistent user accounts or scheduled tasks. Sysmon network-connection filtering was adjusted for this lab; review or restore that filter before reusing the VM for a different exercise. Screenshots omit local identifiers as described above.
+The connection test accessed the existing authorized Wazuh Dashboard on a private Host-only network and did not add persistent user accounts or scheduled tasks. The 2026-12-03 negative test created a temporary `notpowershell.exe` binary in the Windows lab user's `$env:TEMP` directory; **delete this test artifact after evidence collection**. JSON archiving was enabled only for the Manager-ingestion test and subsequently restored to `no`; archived events generated during the brief collection period may remain on disk. Sysmon network-connection filtering was adjusted for this lab; review or restore that filter before reusing the VM for a different exercise. Screenshots omit local identifiers as described above.
