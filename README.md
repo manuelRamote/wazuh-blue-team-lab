@@ -8,7 +8,7 @@
 
 A practical, evidence-based lab built on **Wazuh 4.14.10**, **Windows 11**, and **Sysmon**. I create controlled endpoint activity, trace its telemetry through the detection pipeline, develop custom Wazuh rules, and verify what does **and does not** trigger an alert.
 
-> **Validation snapshot — 2 December 2026:** **6 custom detection scenarios** passed positive end-to-end tests. **LAB-006** additionally passed **3 negative controls** (threshold, time window, and cross-user grouping). These are **lab-validated detections**, not production-ready signatures.
+> **Validation snapshot — 3 December 2026:** **6 custom detection scenarios** passed positive end-to-end tests. **LAB-004** additionally passed a **live retest of its updated executable-name regex**, including a Manager-ingested negative `notpowershell.exe` event; **LAB-006** passed **3 negative controls** (threshold, time window, and cross-user grouping). These are **lab-validated detections**, not production-ready signatures.
 
 **Explore:** [Detection matrix](#detection-coverage) · [Architecture](#architecture) · [Deployment guide](docs/DEPLOYMENT.md) · [Automated rule tests](tests/README.md) · [Technical quality review](docs/QUALITY_ASSURANCE.md) · [Evidence highlights](#evidence-highlights) · [Improvement roadmap](ROADMAP.md)
 
@@ -19,13 +19,13 @@ A practical, evidence-based lab built on **Wazuh 4.14.10**, **Windows 11**, and 
 | **LAB-001** | `whoami.exe` execution · Sysmon **1** | [`100120`](detections/LAB-001-whoami.xml) / **5** | — | Process event and custom Wazuh alert confirmed | [Case + evidence](test-cases/LAB-001-whoami.md) |
 | **LAB-002** | PowerShell `-EncodedCommand` · Sysmon **1** | [`100121`](detections/LAB-002-powershell.xml) / **7** | [T1059.001](https://attack.mitre.org/techniques/T1059/001/) | Benign encoded command detected end to end | [Case + evidence](test-cases/LAB-002-powershell.md) |
 | **LAB-003** | Run / RunOnce registry values · Sysmon **13** | [`100122`](detections/LAB-003-runkeys.xml) / **8** | [T1547.001](https://attack.mitre.org/techniques/T1547/001/) | Run and RunOnce changes independently confirmed | [Case + evidence](test-cases/LAB-003-runkeys.md) |
-| **LAB-004** | PowerShell TCP connection to lab HTTPS service · Sysmon **3** | [`100123`](detections/LAB-004-network.xml) / **6** | — | Original rule alerted; updated executable-name filter awaits live retest* | [Case + evidence](test-cases/LAB-004-network.md) |
+| **LAB-004** | PowerShell TCP connection to lab HTTPS service · Sysmon **3** | [`100123`](detections/LAB-004-network.xml) / **6** | — | Revised rule live-positive + Manager-ingested `notpowershell.exe` negative (2026-12-03)* | [Case + evidence](test-cases/LAB-004-network.md) |
 | **LAB-005** | `schtasks.exe /Create` · Sysmon **1** | [`100124`](detections/LAB-005-scheduled-tasks.xml) / **8** | [T1053.005](https://attack.mitre.org/techniques/T1053/005/) | Creation command detected; `/Query` did not match custom rule* | [Case + evidence](test-cases/LAB-005-scheduled-tasks.md) |
 | **LAB-006** | Failed Windows logons · Security **4625** | [`100150`](detections/LAB-006-failed-logon-correlation.xml) / **10** | [T1110](https://attack.mitre.org/techniques/T1110/) | 5 failures / 60 s correlated by target username; **3 negative controls** passed | [Full report + screenshots](test-cases/LAB-006-failed-logons.md) |
 
-*For LAB-004 and LAB-005, the negative process/command events were seen locally in Sysmon and no matching custom alert was observed. **Independent Manager-side ingestion for those particular negative events is not yet established.** This remains an open validation task, not a fully confirmed negative-control pipeline.*
+*The LAB-004 `notpowershell.exe` negative event was independently confirmed in Manager `archives.json` (after temporary JSON archiving), with zero rule `100123` alerts for the event minute. For the separate LAB-004 `curl.exe` negative and LAB-005 `schtasks /Query` negative, only local Sysmon telemetry and absence of matching custom alerts were verified; **their independent Manager-side ingestion is still unconfirmed.***
 
-**LAB-004 rule revision (2 December 2026):** The process-image regex was tightened to match the executable basename and avoid matches such as `notpowershell.exe`. The additional synthetic regression test passes only when that stricter condition is used. **The revised rule itself still needs an end-to-end rerun on Wazuh.**
+**LAB-004 rule revision (2–3 December 2026):** The process-image regex was tightened to match the executable basename and avoid matches such as `notpowershell.exe`. A synthetic regression and a **live positive plus Manager-confirmed negative control** now validate this revision on the isolated Wazuh lab. Other executable variants and destinations were not exhaustively tested.
 
 A dash (—) means no ATT&CK technique was deliberately assigned. In particular, a benign `whoami.exe` execution or HTTPS connection is not, by itself, malicious activity.
 
@@ -118,9 +118,9 @@ Each case report links its rule, steps, observed behavior, screenshots and cavea
 
 ## Scope and next improvements
 
-**Completed:** six positive scenarios, LAB-006 positive and negative correlation tests, final disablement of temporary LAB-006 users, and the core evidence set.
+**Completed:** six positive scenarios, LAB-004 revised-regex live positive and Manager-confirmed `notpowershell.exe` negative, LAB-006 positive and negative correlation tests, final disablement of temporary LAB-006 users, and the core evidence set.
 
-**Still open:** stronger negative controls for LAB-001–005, Manager-ingestion confirmation for the LAB-004/`curl.exe` and LAB-005/`schtasks /Query` tests, clean-room verification of the deployment examples, native `wazuh-logtest` regression cases, and further rule tuning.
+**Still open:** additional negative controls for LAB-001–003 and LAB-005, Manager-ingestion confirmation for the separate LAB-004/`curl.exe` and LAB-005/`schtasks /Query` tests, clean-room verification of the deployment examples, native `wazuh-logtest` regression cases, and further rule tuning. Remove the temporary `notpowershell.exe` test artifact from the Windows endpoint.
 
 These rules demonstrate **controlled detection-engineering exercises**. They are **not production-hardened**, and benign activity can match several of them. MITRE ATT&CK references describe the relevant behavior, **not proof of attacker intent**.
 
