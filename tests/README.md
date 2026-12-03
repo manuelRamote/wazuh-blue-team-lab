@@ -91,7 +91,7 @@ Wazuh staff describe this CLI limitation in [wazuh/wazuh#25510](https://github.c
 
 ## Wazuh-native regression testing: still unverified
 
-The original lab already showed true positive alerts for LAB-001–006 in Wazuh Dashboard/Manager and negative controls for LAB-006. However, **the synthetic fixtures have not been independently replayed and validated against the Wazuh engine**. One read-only historical EventChannel replay was attempted and **failed the exact-match check** because it decoded as generic `json`, as recorded above.
+The lab has true positive alerts for LAB-001–006, Manager-ingested negative controls for LAB-001–005 (verified on 2026-12-03), and three negative correlation controls for LAB-006. These are **live-event validation results**, distinct from **native `wazuh-logtest` engine replay**. **The synthetic fixtures have not been independently replayed and validated against the Wazuh engine**. One read-only historical EventChannel replay was attempted and **failed the exact-match check** because it decoded as generic `json`, as recorded above.
 
 To add a real engine-level regression check later, work **on the existing Ubuntu Wazuh Manager** without editing rules or restarting services:
 
@@ -109,7 +109,7 @@ Official references: [Wazuh testing decoders and rules](https://documentation.wa
 - [x] Static XML/metadata and synthetic test suite committed.
 - [x] Positive and negative fixtures written for multiple custom rules.
 - [x] CI workflow configured for code changes.
-- [x] **Confirm actual Python suite execution:** GitHub Actions run 46932963517 passed.
+- [x] **Confirm actual Python suite execution:** GitHub Actions [workflow runs](https://github.com/manuelRamote/wazuh-blue-team-lab/actions/workflows/validate-detections.yml) include successful runs on 2026-12-03; check the current branch run for the latest commit.
 - [ ] **Confirm at least one Wazuh-native positive + negative logtest case** using a suitable raw log line, or explicitly retain this as a separate future integration test if accepting M05 as a static-test milestone.
 
 For the rule-by-rule review and current integration gaps, see the [technical quality report](../docs/QUALITY_ASSURANCE.md).

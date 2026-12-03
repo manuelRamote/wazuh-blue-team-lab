@@ -56,6 +56,13 @@ A broader search for rule `100122` in the same interval **did** find an unrelate
 
 **Restoration verified:** the disposable test registry key was deleted (`Test-Path=False`); Sysmon's original `sysmon-lab004.xml` was reapplied and read-back showed the original configuration path and hash plus only Run/RunOnce registry filters; Manager `logall=no`, `logall_json=no`, analysisd exit status **0**, and `wazuh-manager` **active** after restart. The unused temporary XML may still exist locally, but it is no longer applied. New terminal outputs were reviewed; screenshots of this specific test are **not yet committed**.
 
+## Final portfolio-readiness audit — 2026-12-03
+
+- **Current structure:** public `main` branch, six committed XML rules, six case reports, a documented architecture, configuration examples, MIT license, GitHub Actions CI and 32 linked PNG evidence files. Link and XML-integrity checks are automated; they do not prove external links or a fresh Wazuh installation.
+- **Visual examination:** reviewed all **32 current PNG evidence files**. They depict genuine-looking Wazuh Dashboard and Windows/Linux lab output; no obvious plaintext credentials or production identifiers were visible. Some terminal crops are narrow and the recent LAB-001–005 negative-control results have no newly committed screenshots. This is a presentation gap, **not evidence that the underlying terminal checks were absent**. The two earliest historical LAB-001 image versions remain unverified.
+- **Documentation consistency:** the deployment guide, static-test README and publication checklist have been updated to distinguish the completed **2026-12-03 scoped negative validations** from the still-open clean-room deployment and native engine-replay tasks.
+- **CI limitation:** a passing GitHub Actions run certifies only the repository's scripted XML, contract, link and consistency tests. It does **not** retest Sysmon or Wazuh execution; live outcomes are documented separately in the case reports.
+
 ## Outstanding validations, in priority order
 
 1. **Explore optional additional controls:** Manager-ingestion confirmation for the separate LAB-004 `curl.exe` test and other boundary/edge-case scenarios. **All six primary lab scenarios now have scoped negative controls**, including the three LAB-006 correlation negatives. LAB-001–005 negatives have independent Manager-ingestion evidence.

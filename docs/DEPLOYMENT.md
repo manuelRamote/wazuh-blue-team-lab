@@ -174,7 +174,7 @@ Rule files are **standalone Wazuh `<group>` blocks** for the Manager; they are n
    echo "Exit status: $?"
    ~~~
 
-   **Expected exit status: `0`**. A message beginning `INFO` about the rule-tree memory threshold is not, on its own, a configuration error. On the existing lab (2026-12-02), the test returned to the shell with this informational message and no visible errors, although the exit code was not captured separately. Fix any configuration error before proceeding. After a successful test:
+   **Expected exit status: `0`**. A message beginning `INFO` about the rule-tree memory threshold is not, on its own, a configuration error. On the existing lab (2026-12-02), the test returned to the shell with only this informational message. A later repeat explicitly captured **exit code 0**; the Manager configuration was checked again after the 2026-12-03 negative tests. Fix any configuration error before proceeding. After a successful test:
 
    ~~~bash
    sudo systemctl restart wazuh-manager
@@ -220,7 +220,7 @@ sudo jq -c '
 
 For historical daily files, use `/var/ossec/logs/alerts/YYYY/Mon/ossec-alerts-DD.json` if they exist; if rotated/compressed, adapt to the actual filename. The exact negative/positive evidence and safety instructions are in each individual test-case report.
 
-**Known negative-test limitations:** LAB-004 (`curl.exe`) and LAB-005 (`schtasks /Query`) produced the expected **local Sysmon events** without matching custom alerts. Manager receipt of those particular negative source events is **not independently verified**. Do not label them as full-pipeline negative tests until ingestion is confirmed. LAB-006 does have three fully observed negative scenarios.
+**Negative-control validation update (2026-12-03):** the primary negative tests for LAB-001 (`hostname.exe`), LAB-002 (plain PowerShell), LAB-003 (registry value outside `Run`/`RunOnce`), LAB-004 (`notpowershell.exe`) and LAB-005 (`schtasks /Query`) were **received and recorded in Wazuh Manager `archives.json`**, and no corresponding test-associated custom alert was observed in the scoped searches of `alerts.json`. For LAB-003 an unrelated Microsoft Edge auto-launch update **did** trigger rule `100122` for a genuine `Run`-path value; the negative was filtered by its unique test target. LAB-006 additionally has three observed negative correlation scenarios. **The separate, older LAB-004 `curl.exe` negative was observed locally but its particular Manager receipt was not independently verified.** See the detailed case reports for times, constraints and cleanup. This does not claim exhaustive negative coverage.
 
 ## 7. Safety, rollback and disclosure
 
@@ -228,7 +228,7 @@ For historical daily files, use `/var/ossec/logs/alerts/YYYY/Mon/ossec-alerts-DD
 - Test only on **authorized, disposable VMs**. Windows event auditing and process logging can increase resource usage. Do not copy this high-volume process collection filter into a production workstation.
 - Do not commit the real Windows agent `ossec.conf`, `client.keys`, raw `alerts.json`, certificates, indexer credentials, passwords, actual infrastructure inventories, or VM disks. The documented `192.168.56.x` host-only addresses are intentionally **lab examples** and should not be reused as public infrastructure targets.
 - LAB-003 changes Run/RunOnce **persistence** locations. LAB-005 creates a **scheduled task**. LAB-006 creates temporary accounts and generates failed logons subject to Windows lockout policy. Complete the documented cleanup for each.
-- On the tested lab, the manager's `<logall>no</logall>` and `<logall_json>no</logall_json>` were confirmed on **2026-12-01**. Do not enable all-event archiving on a shared system merely to reproduce screenshots.
+- On the tested lab, the Manager's `<logall>no</logall>` and `<logall_json>no</logall_json>` were **restored and verified on 2026-12-03** after the final negative-control session: `wazuh-analysisd -t` exited 0 and the restarted Manager was `active`. Do not enable all-event archiving on a shared system merely to reproduce screenshots.
 - Restore the previous Sysmon/agent configs from your own backups if changing VM use case; verify service status and event flow after rollback.
 - This guide provides **reference deployment steps**, not evidence that a clean-room recreation was performed. Rebuild validation remains a useful follow-up before calling the procedure fully turnkey.
 
