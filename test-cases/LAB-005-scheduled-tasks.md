@@ -5,7 +5,7 @@
 | Data source | Sysmon Event ID `1` (Process Create) |
 | Custom rule / level | `100124` / **8** |
 | MITRE ATT&CK | [T1053.005 — Scheduled Task](https://attack.mitre.org/techniques/T1053/005/) |
-| Validation | Positive test confirmed on **2026-12-01**; `/Query` negative event seen locally, Manager ingestion check pending |
+| Validation | Positive **2026-12-01**; Manager-confirmed `/Query` negative **2026-12-03** |
 
 > **Scope:** Authorized, isolated VirtualBox testing. Observed behavior is not evidence of malicious intent.
 
@@ -111,7 +111,24 @@ sudo jq -c '
 
 ![LAB-005 query showing zero /Query alerts](../evidence/LAB-005-no-query-alerts.png)
 
-**Interpretation:** Positive and negative observations are consistent with the intended command-line filter. However, the evidence does not yet independently show that the specific `/Query` event reached the Manager. To strengthen the negative test, verify ingestion using approved event archival or other available raw-event telemetry; this is **pending**, not a confirmed ingestion test.
+**Historical interpretation (2026-12-01):** the positive test was observed in Wazuh and the initial negative `/Query` case was seen locally in Sysmon, without independent Manager-ingestion evidence at that time. A **new** `/Query` control was run and confirmed on the Manager on **2026-12-03**, as detailed below.
+
+
+### Manager-confirmed negative control — 2026-12-03
+
+On the isolated Windows endpoint, a benign `schtasks.exe /Query /FO TABLE` command was executed at approximately **10:39:31 Europe/Madrid** (09:39:31 UTC). With `logall_json` **temporarily enabled**, Wazuh Manager `/var/ossec/logs/archives/archives.json` recorded the corresponding Sysmon **Event ID 1** for agent `001`:
+
+| Field | Verified value |
+|---|---|
+| Wazuh archived event time | `2026-12-03T09:39:32.608+0000` |
+| Sysmon Event ID | `1` |
+| Process image | `C:\Windows\System32\schtasks.exe` |
+| Relevant command | `schtasks.exe /Query /FO TABLE` |
+| Expected custom rule to remain absent | `100124` |
+
+A separate search of Manager `/var/ossec/logs/alerts/alerts.json` for agent `001`, rule `100124`, and the **09:39–09:42 UTC** test interval returned **no matching entries**. This confirms Manager-side receipt of the source event without that custom alert in the checked window. The result is a scoped negative control, not a claim that the rule can never generate false positives.
+
+The original Manager configuration was then restored with `<logall>no</logall>` and `<logall_json>no</logall_json>`. `wazuh-analysisd -t` returned exit status **0**, and after restart the `wazuh-manager` service reported `active` (2026-12-03). The selected evidence is from the live lab console; no new screenshot has been uploaded to GitHub for this check.
 
 ## Observed results
 
@@ -157,7 +174,7 @@ On **2026-12-01**, Wazuh displayed one matching alert:
 - It can match legitimate administrative activity. Review initiator, parent process, requested task action, target user, and organizational context.
 - Because this relies on process-creation telemetry, it can detect an attempted creation even when task registration fails.
 - Consider a second signal from Windows Task Scheduler Operational logs or Security event `4698` (where properly configured) to prove task registration.
-- Add negative tests with other `schtasks.exe` switches and verify negative events reached the Manager.
+- Additional switches and creation mechanisms remain untested. The `schtasks.exe /Query` negative was confirmed to reach the Manager on 2026-12-03.
 - Evidence screenshots are real UI captures. Irrelevant GUID, hash, and account details have been cropped rather than fabricating a UI.
 
 ## Cleanup and evidence handling
