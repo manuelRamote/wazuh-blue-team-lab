@@ -120,7 +120,7 @@ Each case report links its rule, steps, observed behavior, screenshots and cavea
 
 **Completed:** six positive scenarios, LAB-004 revised-regex live positive and Manager-confirmed `notpowershell.exe` negative, LAB-006 positive and negative correlation tests, final disablement of temporary LAB-006 users, and the core evidence set.
 
-**Still open:** additional negative controls for LAB-001–003 and LAB-005, Manager-ingestion confirmation for the separate LAB-004/`curl.exe` and LAB-005/`schtasks /Query` tests, clean-room verification of the deployment examples, native `wazuh-logtest` regression cases, and further rule tuning. Remove the temporary `notpowershell.exe` test artifact from the Windows endpoint.
+**Still open:** additional negative controls for LAB-001–003 and LAB-005, Manager-ingestion confirmation for the separate LAB-004/`curl.exe` and LAB-005/`schtasks /Query` tests, clean-room verification of the deployment examples, native `wazuh-logtest` regression cases, and further rule tuning. The temporary `notpowershell.exe` test artifact was removed from Windows and `Test-Path` returned `False` on 2026-12-03.
 
 These rules demonstrate **controlled detection-engineering exercises**. They are **not production-hardened**, and benign activity can match several of them. MITRE ATT&CK references describe the relevant behavior, **not proof of attacker intent**.
 
